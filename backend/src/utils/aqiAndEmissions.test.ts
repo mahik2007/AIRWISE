@@ -58,12 +58,19 @@ describe('Emission Savings Model', () => {
     const result = calculateTripSavings('car_solo', 'metro', distanceKm);
     expect(result.co2SavedGrams).toBe(1650);
     expect(result.pm25SavedGrams).toBeGreaterThan(0);
-    expect(result.assumptions).toContain('ARAI/DEFRA');
+    expect(result.assumptions).toContain('DEFRA');
   });
 
   it('calculates 0 or positive savings when alternative is identical or cleaner', () => {
     const result = calculateTripSavings('cycle_walk', 'cycle_walk', 5);
     expect(result.co2SavedGrams).toBe(0);
     expect(result.pm25SavedGrams).toBe(0);
+  });
+
+  it('rejects invalid transport modes and out-of-range distances', () => {
+    expect(() => calculateTripSavings('invalid_mode', 'metro', 10)).toThrow(/Unsupported baseline transport mode/);
+    expect(() => calculateTripSavings('car_solo', 'invalid_alt', 10)).toThrow(/Unsupported alternative transport mode/);
+    expect(() => calculateTripSavings('car_solo', 'metro', 0)).toThrow(/Invalid trip distance/);
+    expect(() => calculateTripSavings('car_solo', 'metro', 600)).toThrow(/Invalid trip distance/);
   });
 });

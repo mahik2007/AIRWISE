@@ -13,14 +13,17 @@ interface IndoorAirGuardianProps {
 export const IndoorAirGuardian: React.FC<IndoorAirGuardianProps> = ({ airQualityData }) => {
   const { t } = useTranslation();
   const [selectedRoom, setSelectedRoom] = useState<'living' | 'bedroom' | 'kitchen'>('living');
-  const currentAqi = airQualityData?.current.usAqi ?? 130;
+  const [roomArea, setRoomArea] = useState<number>(20);
+  const ceilingHeight = 2.8;
+  const recommendedCadr = Math.round(roomArea * ceilingHeight * 4.5);
+  const currentAqi = airQualityData?.current.usAqi ?? null;
 
   const guidanceCards = [
     {
       title: t('indoor.card1Title'),
       icon: Wind,
-      badge: currentAqi > 180 ? t('indoor.card1BadgeSeal') : t('indoor.card1BadgeCheck'),
-      badgeColor: currentAqi > 180 ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/20 text-emerald-300',
+      badge: currentAqi !== null && currentAqi > 180 ? t('indoor.card1BadgeSeal') : t('indoor.card1BadgeCheck'),
+      badgeColor: currentAqi !== null && currentAqi > 180 ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/20 text-emerald-300',
       summary: t('indoor.card1Summary'),
       details: [
         t('indoor.card1Step1'),
@@ -89,7 +92,9 @@ export const IndoorAirGuardian: React.FC<IndoorAirGuardianProps> = ({ airQuality
         <div className="flex items-center space-x-3 text-xs">
           <div className="p-2.5 rounded-xl bg-[#14261c] border border-[#213d2c]">
             <span className="text-slate-400 block text-[10px]">{t('indoor.outdoorAqi')}</span>
-            <span className="font-bold text-emerald-300">{currentAqi} US AQI</span>
+            <span className="font-bold text-emerald-300">
+              {currentAqi !== null ? `${currentAqi} US AQI` : t('indoor.liveUnavailable', 'Live AQI unavailable')}
+            </span>
           </div>
           <div className="p-2.5 rounded-xl bg-[#14261c] border border-[#213d2c]">
             <span className="text-slate-400 block text-[10px]">{t('indoor.targetIndoor')}</span>
@@ -156,6 +161,30 @@ export const IndoorAirGuardian: React.FC<IndoorAirGuardianProps> = ({ airQuality
           <p className="text-xs text-slate-300 mb-4 leading-relaxed">
             {t('indoor.cadrGuideDesc')}
           </p>
+
+          {/* Interactive Room-Volume CADR Calculator */}
+          <div className="p-4 rounded-2xl bg-[#0b140f] border border-[#1e3828] mb-5 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label htmlFor="cadr-room-area" className="text-xs font-semibold text-slate-200">
+                {t('indoor.cadrCalcTitle', 'CADR Calculator')} — {t('indoor.cadrCalcRoomArea', 'Room Area (m²)')}: <strong className="text-emerald-400 font-mono">{roomArea} m²</strong>
+              </label>
+              <span className="text-sm font-extrabold text-emerald-400 font-mono">
+                {t('indoor.cadrCalcResult', { cadr: recommendedCadr, defaultValue: `Recommended CADR: ${recommendedCadr} m³/h` })}
+              </span>
+            </div>
+            <input
+              id="cadr-room-area"
+              type="range"
+              min="10"
+              max="60"
+              value={roomArea}
+              onChange={(e) => setRoomArea(Number(e.target.value))}
+              className="w-full accent-emerald-400"
+            />
+            <p className="text-[11px] text-slate-400">
+              {t('indoor.cadrCalcNote', 'Based on room volume × 4.5 ACH (air changes per hour) for high-pollution conditions (2.8m ceiling height).')}
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div className="p-3 rounded-xl bg-[#0b140f] border border-[#1e3828]">

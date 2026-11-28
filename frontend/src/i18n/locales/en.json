@@ -42,14 +42,91 @@
   "dashboard": {
     "lastUpdated": "Last Updated",
     "at": "at",
-    "observedStation": "Observed Station",
-    "modelCams": "Atmospheric Dispersion Model (CAMS)",
+    "observedStation": "Ground Station Observation",
+    "modelCams": "Atmospheric Dispersion Model",
+    "stationTelemetry": "Station Air Quality Telemetry",
+    "modelAnalysis": "Atmospheric Composition Analysis",
+    "dataProvenance": "Data Provenance",
+    "telemetryEngine": "Telemetry Engine",
     "telemetryProvider": "Telemetry Provider",
     "refreshBtn": "Refresh Readings",
     "refreshing": "Refreshing...",
     "scaleUsaqi": "US AQI Scale (EPA Standard)",
+    "scaleIndexRange": "0–500 Index",
+    "calculatedAqi": "Calculated Air Quality Index",
+    "epaStandardDesc": "US EPA standard multi-pollutant calculation across continuous ground PM2.5, PM10, NO₂, and O₃ curves.",
+    "currentHealthDirective": "Current Air Quality Health Directive",
     "scaleEuaqi": "European AQI (EAQI)",
     "scaleCpcb": "Indian CPCB NAQI Category",
+    "consultAi": "Consult AI Advisory",
+    "actionableProtocols": "Actionable Exposure Protocols",
+    "currentReadingsContext": "Current Readings Context",
+    "groundedGuidance": "Grounded Routine Guidance:",
+    "protocolStatus": {
+      "stronglyRecommended": "Strongly Advised",
+      "recommended": "Recommended",
+      "advisory": "Advisory",
+      "normal": "Normal",
+      "restricted": "Restricted",
+      "favorable": "Favorable"
+    },
+    "protocols": {
+      "maskSevereTitle": "N95 / FFP2 Mask Advised",
+      "maskSevereDesc": "Ambient particulate levels are elevated. High-efficiency respiratory protection (N95/FFP2) is recommended during outdoor transit.",
+      "maskElevatedTitle": "Mask Recommended for Sensitive Groups",
+      "maskElevatedDesc": "Individuals with asthma or cardiovascular conditions should limit prolonged outdoor exertion.",
+      "maskNormalTitle": "Normal Outdoor Exposure",
+      "maskNormalDesc": "Ambient particulate concentrations are within standard healthy exposure limits.",
+      "ventSevereTitle": "Limit Outdoor Air Exchange",
+      "ventSevereDesc": "Elevated ambient particulate density. Keep windows sealed and operate indoor filtration when available.",
+      "ventElevatedTitle": "Afternoon Ventilation Window",
+      "ventElevatedDesc": "Solar heating generally enhances atmospheric boundary layer mixing in the afternoon (12:00–16:00), making it the preferred window for brief ventilation.",
+      "ventNormalTitle": "Natural Ventilation Favorable",
+      "ventNormalDesc": "Ambient air quality permits natural indoor ventilation throughout the day."
+    },
+    "pollutantMatrix": {
+      "title": "Atmospheric Pollutant Concentration Matrix",
+      "subtitle": "Current surface readings displayed with WHO 2021 Air Quality Guidelines for contextual reference (health-based benchmarks defined on a 99th-percentile basis, permitting ~3–4 exceedance days annually, not legal ceilings). Direct ratios are calculated only when measurement averaging periods match WHO reference windows.",
+      "refContextBadge": "WHO 2021 Reference Context",
+      "thParameter": "Pollutant Parameter",
+      "thMeasurement": "Current Measurement",
+      "thAveraging": "Averaging Window",
+      "thWhoRef": "WHO 2021 Reference",
+      "thComparison": "Guideline Comparison",
+      "thImpact": "Physiological Impact",
+      "oneHourReading": "1-hr reading",
+      "referenceOnly": "Reference Only",
+      "periodMismatch": "Period mismatch: 1-hr reading vs {{period}} guideline",
+      "withinRef": "Within WHO ref",
+      "pm25Desc": "Deep alveolar penetration & systemic vascular uptake.",
+      "pm10Desc": "Upper bronchial irritation and thoracic airway loading.",
+      "no2Desc": "Thermal combustion marker; induces airway hyperresponsiveness.",
+      "o3Desc": "Photochemical oxidant; reduces pulmonary forced vital capacity.",
+      "so2Desc": "Fossil fuel combustion byproduct; provokes acute bronchospasm.",
+      "coDesc": "Forms carboxyhemoglobin, impeding cellular oxygen transport."
+    },
+    "forecast": {
+      "chartTitle": "24-Hour Diurnal Atmospheric Trend & Dispersion Forecast",
+      "chartSubtitle": "Atmospheric dispersion model projecting diurnal particulate fluctuation curves over the next 24 to 36 hours.",
+      "toggleAqi": "US AQI Curve (0–500)",
+      "togglePm25": "PM2.5 Mass (µg/m³)",
+      "whoRefLine": "WHO 24-hr Ref (15 µg/m³)",
+      "peakAqi": "Peak AQI:",
+      "peakPm25": "Peak PM2.5:",
+      "modelProvenance": "Model: ECMWF / CAMS Atmospheric Composition via Open-Meteo",
+      "srSummary": "Hourly forecast shows peak predicted US AQI of {{maxAqi}} and peak PM2.5 of {{maxPm25}} micrograms per cubic meter over the next 24 to 36 hours."
+    },
+    "outlook": {
+      "title": "5-Day Synoptic Air Quality Outlook",
+      "subtitle": "Synoptic synopses & daily peak indices",
+      "peakAqi": "Peak AQI",
+      "avgPm25": "Avg PM2.5"
+    },
+    "methodology": {
+      "label": "Methodological Transparency:",
+      "text": "Real-time and forecasted indices are synthesized using standard US EPA and European Environmental Agency (EEA) transfer functions. Central Pollution Control Board (CPCB) NAQI sub-indices are derived using Indian national 24-hour breakpoints when continuous monitoring station feeds are linked.",
+      "license": "Open Data License"
+    },
     "primaryHealthAdvisory": "Primary Health Advisory",
     "advisoryHigh": "High particulate matter suspension. Avoid early morning jogging or vigorous outdoor workouts. Check current hourly AQI before airing rooms; keep windows sealed during peak smog intervals. Note: indoor air quality is unmonitored.",
     "advisoryModerate": "Particulate density is moderate. Keep indoor spaces clean with damp mopping and opt for public transit or carpooling.",
@@ -65,7 +142,9 @@
     "whoGuideline": "WHO Guideline",
     "aqiOverTime": "AQI Over Time",
     "safeLimit": "Safe Guideline",
-    "cpcbNote": "CPCB readings reflect regulatory ground monitoring; Open-Meteo values reflect continuous atmospheric forecast models."
+    "cpcbNote": "CPCB readings reflect regulatory ground monitoring; Open-Meteo values reflect continuous atmospheric forecast models.",
+    "dataUnavailable": "Data Unavailable",
+    "advisoryUnavailable": "Live US AQI telemetry is currently unavailable. Exercise standard urban air quality precautions."
   },
   "assistant": {
     "title": "AIRWISE AI Assistant",
@@ -88,7 +167,8 @@
     "whyHeading": "Scientific Reason",
     "benefitHeading": "Expected Exposure Benefit",
     "limitHeading": "Constraints & Limitations",
-    "errorNetwork": "Unable to connect to the assistant service right now. Please check your network or backend connection."
+    "errorNetwork": "Unable to connect to the assistant service right now. Please check your network or backend connection.",
+    "hasPurifier": "Air purifier available"
   },
   "planner": {
     "title": "Persona-Based Daily Routine Planner",
@@ -113,7 +193,102 @@
     "markDone": "Mark as Done",
     "avoidsExposure": "Avoids exposure and estimated",
     "avoided": "avoided",
-    "action": "Action:"
+    "action": "Action:",
+    "routines": {
+      "student": {
+        "step1": {
+          "title": "Morning Campus Commute",
+          "recommendation_high": "Wear an N95 respirator during morning transit. Heavy ground-level thermal smog is peaked.",
+          "recommendation_normal": "Active commuting feasible; walk or cycle short distances.",
+          "practicalStep": "Avoid open auto-rickshaws if AQI > 200; opt for metro or closed bus."
+        },
+        "step2": {
+          "title": "Study & Library Session",
+          "recommendation": "Choose air-conditioned or filtered library reading rooms to minimize particulate exposure.",
+          "practicalStep": "Hydrate frequently to support mucosal airway clearance."
+        },
+        "step3": {
+          "title": "Sports & Extracurriculars",
+          "recommendation_high": "Strictly shift sports indoors. Avoid strenuous high-ventilation workouts on outdoor fields.",
+          "recommendation_normal": "Outdoor games permitted while sun is still warming surface layers.",
+          "practicalStep": "Replace outdoor football/running with indoor badminton or gym workout if AQI > 150."
+        },
+        "step4": {
+          "title": "Evening Study & Rest",
+          "recommendation": "Keep dormitory or bedroom windows closed against night smog inversion.",
+          "practicalStep": "Damp-mop study desk instead of dry dusting."
+        }
+      },
+      "working_professional": {
+        "step1": {
+          "title": "Peak Morning Commute",
+          "recommendation_high": "Avoid open two-wheelers. Utilize electric metro rail or shared cab with recirculated AC air.",
+          "recommendation_normal": "Standard commute. Carpool or ride public transit to prevent congestion emissions.",
+          "practicalStep": "Set vehicle ventilation to internal recirculation mode when passing through major traffic corridors."
+        },
+        "step2": {
+          "title": "Lunch Break & Errands",
+          "recommendation": "Check current hourly AQI before planning outdoor errands; avoid exposure during active smog peaks.",
+          "practicalStep": "Consolidate multiple short trips into a single walk or shared ride when air quality permits."
+        },
+        "step3": {
+          "title": "Evening Return Commute",
+          "recommendation_high": "Evening rush hour coincides with smog accumulation. Wear N95 respirator if walking or waiting at bus stops.",
+          "recommendation_normal": "Smooth commute; consider staggered departure to avoid bottleneck idling.",
+          "practicalStep": "Avoid idling engine during extended traffic lights (>30 seconds)."
+        },
+        "step4": {
+          "title": "Home Wind-Down",
+          "recommendation": "Seal balcony and exterior doors. Run air filtration unit on sleep mode.",
+          "practicalStep": "Turn off unnecessary standby electronics to lower collective grid power emissions."
+        }
+      },
+      "homemaker": {
+        "step1": {
+          "title": "Kitchen & Morning Prep",
+          "recommendation": "Keep exterior windows latched during morning hours when outdoor smog concentrations typically peak.",
+          "practicalStep": "Turn on kitchen range hood or exhaust fan 1 minute before lighting gas burner to avoid NO2 buildup."
+        },
+        "step2": {
+          "title": "Ventilation & Housekeeping Window",
+          "recommendation": "Before opening windows, check current hourly outdoor AQI. If outdoor air quality is elevated or unverified, keep windows sealed. (Indoor sensors unmonitored).",
+          "practicalStep": "Use microfiber damp mops instead of traditional broomsticks to trap fine dust rather than resuspending it."
+        },
+        "step3": {
+          "title": "Evening Cooking & Children Return",
+          "recommendation": "Cover pans during frying and simmer operations to cut ultrafine oil aerosol dispersion.",
+          "practicalStep": "Wipe kitchen surfaces with warm water rather than aerosolized chemical air fresheners."
+        },
+        "step4": {
+          "title": "Night Air Quality Lock",
+          "recommendation": "Secure door gaps with rolled towels or draft stoppers if outside air smells of smoke.",
+          "practicalStep": "Run HEPA purifier in the bedroom 30 minutes before sleep."
+        }
+      },
+      "caregiver": {
+        "step1": {
+          "title": "Elderly & Child Vulnerability Shield",
+          "recommendation_high": "CRITICAL ALERT: Strictly cancel morning outdoor walks for elderly individuals or asthmatic children.",
+          "recommendation_normal": "Gentle garden strolls safe, but dress warmly to prevent cold-air airway hypersensitivity.",
+          "practicalStep": "Substitute outdoor walks with indoor stretching or seated chair yoga."
+        },
+        "step2": {
+          "title": "Sunlight Exposure & Medication Checks",
+          "recommendation": "Allow seniors to sit in sunny glass-enclosed balconies where sunlight is received without direct smog drafts.",
+          "practicalStep": "Check pulse-oximeter and ensure quick-relief inhalers are within reach."
+        },
+        "step3": {
+          "title": "Controlled Afternoon Activity",
+          "recommendation": "If taking children out, keep duration under 30 minutes and avoid traffic-congested roads.",
+          "practicalStep": "Fitted pediatric/small N95 respirators required if AQI > 150."
+        },
+        "step4": {
+          "title": "Night Respiratory Comfort",
+          "recommendation": "Ensure clean air bedroom buffer. Maintain comfortable 40-50% relative indoor humidity.",
+          "practicalStep": "Avoid lighting incense sticks, mosquito coils, or scented candles in bedrooms."
+        }
+      }
+    }
   },
   "indoor": {
     "title": "Indoor Air Guardian",
@@ -156,7 +331,12 @@
     "cadrGuideDesc": "Never buy an air purifier based on room square footage claims alone. Match Clean Air Delivery Rate (CADR) to achieve 4 to 5 complete air changes per hour (ACH).",
     "cadrRoom1": "Small Bedroom (150 sq ft)",
     "cadrRoom2": "Master Bedroom (250 sq ft)",
-    "cadrRoom3": "Living Hall (400+ sq ft)"
+    "cadrRoom3": "Living Hall (400+ sq ft)",
+    "liveUnavailable": "Live AQI unavailable",
+    "cadrCalcTitle": "CADR Calculator",
+    "cadrCalcRoomArea": "Room Area (m²)",
+    "cadrCalcResult": "Recommended CADR: {{cadr}} m³/h",
+    "cadrCalcNote": "Based on room volume × 4.5 ACH for high-pollution conditions (2.8m ceiling height)."
   },
   "greenchoice": {
     "title": "Green Choice Engine",
@@ -189,7 +369,45 @@
     "modeBus": "City Bus Transit",
     "modeMetro": "Electric Metro Rail",
     "modeCycleWalk": "Bicycle / Walking",
-    "modeWfh": "Remote / Work from Home"
+    "modeWfh": "Remote / Work from Home",
+    "methodologyBadge": "ARAI/CPCB Methodology",
+    "result": {
+      "co2Equivalent": "Equivalent to {{grams}} grams direct carbon offset",
+      "pmContext": "Direct exhaust soot not emitted into roadside air",
+      "assumptionsLabel": "Note on assumptions:"
+    },
+    "matrix": {
+      "colMode": "Mode",
+      "colEmissions": "Emissions Profile",
+      "colInhalation": "Personal Inhalation Risk in Smog",
+      "colCongestion": "Urban Congestion Factor",
+      "colUseCase": "Ideal Use Case",
+      "row1Name": "Electric Metro",
+      "row1Emissions": "Lowest (~15g CO2/km)",
+      "row1Inhalation": "Minimal (Air-filtered underground/elevated)",
+      "row1Congestion": "Zero surface road occupancy",
+      "row1UseCase": "Daily office commuting > 5 km",
+      "row2Name": "Public CNG / Electric Bus",
+      "row2Emissions": "Low (~35g CO2/km)",
+      "row2Inhalation": "Moderate at bus stops (Wear N95)",
+      "row2Congestion": "Replaces 40+ private cars",
+      "row2UseCase": "Connecting hub corridors",
+      "row3Name": "Carpooling (3 pax)",
+      "row3Emissions": "Moderate (~65g CO2/km)",
+      "row3Inhalation": "Low (With AC recirculate)",
+      "row3Congestion": "Cuts 2 cars per trip",
+      "row3UseCase": "Off-metro suburban routes",
+      "row4Name": "Two-Wheeler (Motorbike)",
+      "row4Emissions": "Moderate (~75g CO2/km)",
+      "row4Inhalation": "Severe (Direct tailpipe exposure)",
+      "row4Congestion": "High stop-and-go idling",
+      "row4UseCase": "Restrict when US AQI > 150",
+      "row5Name": "Solo Petrol Car",
+      "row5Emissions": "Highest (~180g CO2/km)",
+      "row5Inhalation": "Low inside cabin",
+      "row5Congestion": "Major cause of rush hour bottlenecks",
+      "row5UseCase": "Family emergencies only in smog season"
+    }
   },
   "impact": {
     "title": "My Environmental Impact Tracker",
@@ -201,7 +419,7 @@
     "quickAdd": "Quick Log Common Actions",
     "customAdd": "Log Custom Verified Action",
     "labelTitle": "Action Title:",
-    "labelCategory": "Category:",
+    "labelCategory": "Category",
     "btnAddAction": "Add to Tracker",
     "emptyState": "No activities logged yet. Take your first low-emission action today!",
     "completedActions": "Completed Micro-Actions:",
@@ -223,7 +441,9 @@
     "catEnergy": "Clean Energy",
     "catWaste": "Waste Management",
     "historyHeading": "Activity History Log",
-    "resetHistory": "Reset History"
+    "resetHistory": "Reset History",
+    "co2Equivalent": "Equal to ~{{km}} km of solo car travel eliminated",
+    "pmContext": "Direct airborne particulates kept out of roadside neighborhoods"
   },
   "footer": {
     "tagline": "Intelligent Urban Air Quality & Sustainable Living Assistant designed for severe winter smog navigation and community empowerment.",
@@ -263,6 +483,7 @@
     "connecting": "Connecting to atmospheric sensors for",
     "queryingModels": "Querying Open-Meteo & Copernicus CAMS models",
     "unableRetrieve": "Unable to retrieve real-time air quality data for",
-    "checkConnection": "Please check your connection or retry."
+    "checkConnection": "Please check your connection or retry.",
+    "loadingModule": "Loading module..."
   }
 }

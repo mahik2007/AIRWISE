@@ -16,7 +16,8 @@ export async function getAirQuality(
   lon: number,
   name: string,
   country: string = '',
-  admin1?: string
+  admin1?: string,
+  signal?: AbortSignal
 ): Promise<AirQualityPayload> {
   const params = new URLSearchParams({
     lat: lat.toString(),
@@ -26,7 +27,7 @@ export async function getAirQuality(
   });
   if (admin1) params.append('admin1', admin1);
 
-  const res = await fetch(`${BASE_URL}/air-quality?${params.toString()}`);
+  const res = await fetch(`${BASE_URL}/air-quality?${params.toString()}`, { signal });
   if (!res.ok) {
     throw new Error('Failed to fetch air quality data');
   }

@@ -140,7 +140,7 @@ export const GreenChoiceEngine: React.FC<GreenChoiceEngineProps> = ({ onLogImpac
               <div className="text-xs text-slate-400">
                 {t('greenchoice.evaluating')} <strong className="text-slate-200">{distanceKm} km {t('greenchoice.journey')}</strong>
               </div>
-              <span className="text-[10px] text-emerald-400/80 font-mono">ARAI/CPCB Methodology</span>
+              <span className="text-[10px] text-emerald-400/80 font-mono">{t('greenchoice.methodologyBadge', 'ARAI/CPCB Methodology')}</span>
             </div>
 
             {comparison ? (
@@ -153,7 +153,7 @@ export const GreenChoiceEngine: React.FC<GreenChoiceEngineProps> = ({ onLogImpac
                       <span className="text-xs font-normal text-slate-400">kg CO₂</span>
                     </div>
                     <span className="text-[10px] text-slate-500 mt-1 block">
-                      Equivalent to {comparison.co2SavedGrams} grams direct carbon offset
+                      {t('greenchoice.result.co2Equivalent', { grams: comparison.co2SavedGrams, defaultValue: `Equivalent to ${comparison.co2SavedGrams} grams direct carbon offset` })}
                     </span>
                   </div>
 
@@ -164,7 +164,7 @@ export const GreenChoiceEngine: React.FC<GreenChoiceEngineProps> = ({ onLogImpac
                       <span className="text-xs font-normal text-slate-400">grams PM2.5</span>
                     </div>
                     <span className="text-[10px] text-slate-500 mt-1 block">
-                      Direct exhaust soot not emitted into roadside air
+                      {t('greenchoice.result.pmContext', 'Direct exhaust soot not emitted into roadside air')}
                     </span>
                   </div>
                 </div>
@@ -172,7 +172,7 @@ export const GreenChoiceEngine: React.FC<GreenChoiceEngineProps> = ({ onLogImpac
                 <div className="p-4 rounded-xl bg-[#0c1811] border border-[#1a3323] text-xs text-slate-300 space-y-2">
                   <p className="font-medium text-slate-200">{comparison.explanation}</p>
                   <p className="text-[11px] text-slate-400 leading-relaxed italic">
-                    Note on assumptions: {comparison.assumptions}
+                    {t('greenchoice.result.assumptionsLabel', 'Note on assumptions:')} {comparison.assumptions}
                   </p>
                 </div>
               </div>
@@ -205,48 +205,48 @@ export const GreenChoiceEngine: React.FC<GreenChoiceEngineProps> = ({ onLogImpac
           <table className="w-full text-left text-xs text-slate-300">
             <thead className="text-[11px] uppercase tracking-wider text-slate-400 border-b border-[#1c3626]">
               <tr>
-                <th className="py-3 px-3">Mode</th>
-                <th className="py-3 px-3">Emissions Profile</th>
-                <th className="py-3 px-3">Personal Inhalation Risk in Smog</th>
-                <th className="py-3 px-3">Urban Congestion Factor</th>
-                <th className="py-3 px-3">Ideal Use Case</th>
+                <th className="py-3 px-3">{t('greenchoice.matrix.colMode', 'Mode')}</th>
+                <th className="py-3 px-3">{t('greenchoice.matrix.colEmissions', 'Emissions Profile')}</th>
+                <th className="py-3 px-3">{t('greenchoice.matrix.colInhalation', 'Personal Inhalation Risk in Smog')}</th>
+                <th className="py-3 px-3">{t('greenchoice.matrix.colCongestion', 'Urban Congestion Factor')}</th>
+                <th className="py-3 px-3">{t('greenchoice.matrix.colUseCase', 'Ideal Use Case')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#172d20]">
               <tr>
-                <td className="py-3 px-3 font-semibold text-slate-100">Electric Metro</td>
-                <td className="py-3 px-3 text-emerald-400">Lowest (~15g CO2/km)</td>
-                <td className="py-3 px-3 text-emerald-400">Minimal (Air-filtered underground/elevated)</td>
-                <td className="py-3 px-3 text-emerald-400">Zero surface road occupancy</td>
-                <td className="py-3 px-3">Daily office commuting &gt; 5 km</td>
+                <td className="py-3 px-3 font-semibold text-slate-100">{t('greenchoice.matrix.row1Name', 'Electric Metro')}</td>
+                <td className="py-3 px-3 text-emerald-400">{t('greenchoice.matrix.row1Emissions', 'Lowest (~15g CO2/km)')}</td>
+                <td className="py-3 px-3 text-emerald-400">{t('greenchoice.matrix.row1Inhalation', 'Minimal (Air-filtered underground/elevated)')}</td>
+                <td className="py-3 px-3 text-emerald-400">{t('greenchoice.matrix.row1Congestion', 'Zero surface road occupancy')}</td>
+                <td className="py-3 px-3">{t('greenchoice.matrix.row1UseCase', 'Daily office commuting > 5 km')}</td>
               </tr>
               <tr>
-                <td className="py-3 px-3 font-semibold text-slate-100">Public CNG / Electric Bus</td>
-                <td className="py-3 px-3 text-teal-400">Low (~35g CO2/km)</td>
-                <td className="py-3 px-3 text-amber-400">Moderate at bus stops (Wear N95)</td>
-                <td className="py-3 px-3 text-emerald-400">Replaces 40+ private cars</td>
-                <td className="py-3 px-3">Connecting hub corridors</td>
+                <td className="py-3 px-3 font-semibold text-slate-100">{t('greenchoice.matrix.row2Name', 'Public CNG / Electric Bus')}</td>
+                <td className="py-3 px-3 text-teal-400">{t('greenchoice.matrix.row2Emissions', 'Low (~35g CO2/km)')}</td>
+                <td className="py-3 px-3 text-amber-400">{t('greenchoice.matrix.row2Inhalation', 'Moderate at bus stops (Wear N95)')}</td>
+                <td className="py-3 px-3 text-emerald-400">{t('greenchoice.matrix.row2Congestion', 'Replaces 40+ private cars')}</td>
+                <td className="py-3 px-3">{t('greenchoice.matrix.row2UseCase', 'Connecting hub corridors')}</td>
               </tr>
               <tr>
-                <td className="py-3 px-3 font-semibold text-slate-100">Carpooling (3 pax)</td>
-                <td className="py-3 px-3 text-emerald-400">Moderate (~65g CO2/km)</td>
-                <td className="py-3 px-3 text-emerald-400">Low (With AC recirculate)</td>
-                <td className="py-3 px-3 text-teal-400">Cuts 2 cars per trip</td>
-                <td className="py-3 px-3">Off-metro suburban routes</td>
+                <td className="py-3 px-3 font-semibold text-slate-100">{t('greenchoice.matrix.row3Name', 'Carpooling (3 pax)')}</td>
+                <td className="py-3 px-3 text-emerald-400">{t('greenchoice.matrix.row3Emissions', 'Moderate (~65g CO2/km)')}</td>
+                <td className="py-3 px-3 text-emerald-400">{t('greenchoice.matrix.row3Inhalation', 'Low (With AC recirculate)')}</td>
+                <td className="py-3 px-3 text-teal-400">{t('greenchoice.matrix.row3Congestion', 'Cuts 2 cars per trip')}</td>
+                <td className="py-3 px-3">{t('greenchoice.matrix.row3UseCase', 'Off-metro suburban routes')}</td>
               </tr>
               <tr>
-                <td className="py-3 px-3 font-semibold text-slate-100">Two-Wheeler (Motorbike)</td>
-                <td className="py-3 px-3 text-amber-400">Moderate (~75g CO2/km)</td>
-                <td className="py-3 px-3 text-rose-400 font-bold">Severe (Direct tailpipe exposure)</td>
-                <td className="py-3 px-3 text-amber-400">High stop-and-go idling</td>
-                <td className="py-3 px-3">Restrict when US AQI &gt; 150</td>
+                <td className="py-3 px-3 font-semibold text-slate-100">{t('greenchoice.matrix.row4Name', 'Two-Wheeler (Motorbike)')}</td>
+                <td className="py-3 px-3 text-amber-400">{t('greenchoice.matrix.row4Emissions', 'Moderate (~75g CO2/km)')}</td>
+                <td className="py-3 px-3 text-rose-400 font-bold">{t('greenchoice.matrix.row4Inhalation', 'Severe (Direct tailpipe exposure)')}</td>
+                <td className="py-3 px-3 text-amber-400">{t('greenchoice.matrix.row4Congestion', 'High stop-and-go idling')}</td>
+                <td className="py-3 px-3">{t('greenchoice.matrix.row4UseCase', 'Restrict when US AQI > 150')}</td>
               </tr>
               <tr>
-                <td className="py-3 px-3 font-semibold text-slate-100">Solo Petrol Car</td>
-                <td className="py-3 px-3 text-rose-400">Highest (~180g CO2/km)</td>
-                <td className="py-3 px-3 text-emerald-400">Low inside cabin</td>
-                <td className="py-3 px-3 text-rose-400 font-bold">Major cause of rush hour bottlenecks</td>
-                <td className="py-3 px-3">Family emergencies only in smog season</td>
+                <td className="py-3 px-3 font-semibold text-slate-100">{t('greenchoice.matrix.row5Name', 'Solo Petrol Car')}</td>
+                <td className="py-3 px-3 text-rose-400">{t('greenchoice.matrix.row5Emissions', 'Highest (~180g CO2/km)')}</td>
+                <td className="py-3 px-3 text-emerald-400">{t('greenchoice.matrix.row5Inhalation', 'Low inside cabin')}</td>
+                <td className="py-3 px-3 text-rose-400 font-bold">{t('greenchoice.matrix.row5Congestion', 'Major cause of rush hour bottlenecks')}</td>
+                <td className="py-3 px-3">{t('greenchoice.matrix.row5UseCase', 'Family emergencies only in smog season')}</td>
               </tr>
             </tbody>
           </table>
