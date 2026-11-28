@@ -54,12 +54,6 @@ export const DailyPlanner: React.FC<DailyPlannerProps> = ({ airQualityData, onLo
       homemaker: ['07:00 AM - 09:00 AM', '12:00 PM - 03:00 PM', '05:00 PM - 07:00 PM', '08:30 PM - 10:30 PM'],
       caregiver: ['06:00 AM - 08:30 AM', '11:00 AM - 01:30 PM', '04:00 PM - 06:00 PM', '08:00 PM - 10:00 PM'],
     };
-    const savingsMap: Record<PersonaType, Array<{ co2: number; pm: number }>> = {
-      student: [{ co2: 300, pm: 0.05 }, { co2: 50, pm: 0.01 }, { co2: 100, pm: 0.02 }, { co2: 0, pm: 0.01 }],
-      working_professional: [{ co2: 850, pm: 0.12 }, { co2: 200, pm: 0.03 }, { co2: 400, pm: 0.06 }, { co2: 150, pm: 0.01 }],
-      homemaker: [{ co2: 50, pm: 0.02 }, { co2: 120, pm: 0.04 }, { co2: 80, pm: 0.02 }, { co2: 50, pm: 0.01 }],
-      caregiver: [{ co2: 50, pm: 0.02 }, { co2: 0, pm: 0.01 }, { co2: 100, pm: 0.03 }, { co2: 60, pm: 0.03 }],
-    };
     const icons = [Sun, Briefcase, Sunset, Moon];
     const prefixMap: Record<PersonaType, string> = {
       student: 'st',
@@ -79,7 +73,6 @@ export const DailyPlanner: React.FC<DailyPlannerProps> = ({ airQualityData, onLo
         icon: icons[idx],
         recommendation: t(recKey, { defaultValue: t(`${base}.recommendation`) }),
         practicalStep: t(`${base}.practicalStep`),
-        savings: savingsMap[persona][idx],
       };
     });
   };
@@ -146,6 +139,19 @@ export const DailyPlanner: React.FC<DailyPlannerProps> = ({ airQualityData, onLo
         })}
       </div>
 
+      {/* Forecast Model Insight Banner (Displayed once, not repeated per card) */}
+      <div className="p-4 rounded-2xl bg-[#0d1912] border border-emerald-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div className="text-slate-300">
+          <strong className="text-emerald-300">{t('planner.routineSuggestionsLabel', 'Routine Suggestions')}:</strong>{' '}
+          {lowestForecastPoint
+            ? `${t('planner.lowestForecastWindow', 'Comparatively lower forecast AQI window')}: ${new Date(lowestForecastPoint.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} (US AQI ~${lowestForecastPoint.usAqi} — ${t('planner.modelEstimate', 'model estimate, not a guarantee of safety')})`
+            : t('planner.forecastWindowUnavailable', 'Hourly forecast window unavailable')}
+        </div>
+        <span className="text-[11px] font-mono text-slate-400 flex-shrink-0">
+          {t('planner.exposureAction', 'Exposure reduction')}
+        </span>
+      </div>
+
       {/* Timeline Routine */}
       <div className="space-y-4">
         {routine.map((item, index) => {
@@ -193,11 +199,6 @@ export const DailyPlanner: React.FC<DailyPlannerProps> = ({ airQualityData, onLo
                   <strong className="text-emerald-400">{t('planner.action')}</strong>
                   <span>{item.practicalStep}</span>
                 </div>
-              </div>
-
-              <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400 px-1">
-                <span>{lowestForecastPoint ? `${t('planner.lowestForecastWindow', 'Lowest forecast AQI window')}: ${new Date(lowestForecastPoint.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} (US AQI ~${lowestForecastPoint.usAqi} — ${t('planner.modelEstimate', 'model estimate')})` : t('planner.forecastWindowUnavailable', 'Hourly forecast window unavailable')}</span>
-                <span className="text-slate-400 font-mono">{t('planner.exposureAction', 'Exposure reduction')}</span>
               </div>
             </div>
           );

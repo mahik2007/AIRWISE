@@ -26,8 +26,12 @@ export const MyImpact: React.FC<MyImpactProps> = ({
   const [customDistance, setCustomDistance] = useState(10);
 
   // Compute cumulative savings strictly from quantified entries
-  const totalCo2Grams = activities.reduce((sum, item) => sum + (item.co2SavedGrams ?? 0), 0);
-  const totalPmGrams = activities.reduce((sum, item) => sum + (item.pmAvoidedGrams ?? 0), 0);
+  const quantifiedCo2Items = activities.filter((item) => item.co2SavedGrams !== null);
+  const quantifiedPmItems = activities.filter((item) => item.pmAvoidedGrams !== null && item.pmAvoidedGrams > 0);
+  const hasQuantifiedCo2 = quantifiedCo2Items.length > 0;
+  const hasQuantifiedPm = quantifiedPmItems.length > 0;
+  const totalCo2Grams = quantifiedCo2Items.reduce((sum, item) => sum + (item.co2SavedGrams ?? 0), 0);
+  const totalPmGrams = quantifiedPmItems.reduce((sum, item) => sum + (item.pmAvoidedGrams ?? 0), 0);
 
   const handleQuickAdd = (actionTitle: string, category: 'commute' | 'indoor' | 'energy' | 'waste') => {
     onAddActivity(actionTitle, category, null, null, false);
@@ -61,11 +65,19 @@ export const MyImpact: React.FC<MyImpactProps> = ({
             <Leaf className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-3xl font-extrabold text-emerald-400">
-            {(totalCo2Grams / 1000).toFixed(2)}{' '}
-            <span className="text-sm font-normal text-slate-400">kg CO₂</span>
+            {hasQuantifiedCo2 ? (
+              <>
+                {(totalCo2Grams / 1000).toFixed(2)}{' '}
+                <span className="text-sm font-normal text-slate-400">kg CO₂e</span>
+              </>
+            ) : (
+              <span className="text-xl text-slate-300">{t('impact.notQuantified', 'Not quantified')}</span>
+            )}
           </div>
           <span className="text-[11px] text-slate-500 mt-2 block">
-            {t('impact.co2Equivalent', { km: Math.round(totalCo2Grams / 180), defaultValue: `Equal to ~${Math.round(totalCo2Grams / 180)} km of solo car travel eliminated` })}
+            {hasQuantifiedCo2
+              ? t('impact.co2Equivalent', { km: Math.round(totalCo2Grams / 180), defaultValue: `Equal to ~${Math.round(totalCo2Grams / 180)} km of solo car travel eliminated` })
+              : t('impact.quantifyHint', 'Use Green Choice Engine to log quantified transport estimates')}
           </span>
         </div>
 
@@ -75,8 +87,14 @@ export const MyImpact: React.FC<MyImpactProps> = ({
             <TrendingUp className="w-4 h-4 text-teal-400" />
           </div>
           <div className="text-3xl font-extrabold text-teal-400">
-            {totalPmGrams.toFixed(3)}{' '}
-            <span className="text-sm font-normal text-slate-400">grams</span>
+            {hasQuantifiedPm ? (
+              <>
+                {totalPmGrams.toFixed(3)}{' '}
+                <span className="text-sm font-normal text-slate-400">grams</span>
+              </>
+            ) : (
+              <span className="text-xl text-slate-300">{t('impact.notQuantified', 'Not quantified')}</span>
+            )}
           </div>
           <span className="text-[11px] text-slate-500 mt-2 block">
             {t('impact.pmContext', 'Direct airborne particulates kept out of roadside neighborhoods')}

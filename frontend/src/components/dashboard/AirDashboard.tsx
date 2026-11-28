@@ -299,11 +299,17 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
               )}
 
               {current.cpcbAqi !== undefined && (
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-slate-400 font-mono text-[10px] uppercase">{t('dashboard.scaleCpcb')}:</span>
-                  <span className="font-mono font-bold text-emerald-300">{current.cpcbAqi}</span>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded border bg-emerald-950/60 text-emerald-300 border-emerald-800/40">
-                    {current.cpcbAqiCategory || 'Station'}
+                  <span className={`font-mono font-bold ${current.cpcbIsStale ? 'text-amber-300' : 'text-emerald-300'}`}>{current.cpcbAqi}</span>
+                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded border ${
+                    current.cpcbIsStale
+                      ? 'bg-amber-950/60 text-amber-300 border-amber-800/40'
+                      : 'bg-emerald-950/60 text-emerald-300 border-emerald-800/40'
+                  }`}>
+                    {current.cpcbIsStale
+                      ? `${t('dashboard.cpcbStale', 'Stale (>24h)')}${current.cpcbLastUpdated ? ` • ${formatDate(current.cpcbLastUpdated)}` : ''}`
+                      : (current.cpcbAqiCategory || 'Station')}
                   </span>
                 </div>
               )}

@@ -267,4 +267,32 @@ describe('AirDashboard Accessibility, Provenance & Scientific Integrity', () => 
     expect(summary).toBeDefined();
     expect(summary.className).toContain('sr-only');
   });
+
+  it('renders explicit Stale (>24h) badge for stale CPCB readings and neutral N/A state for null US AQI', () => {
+    const staleNullPayload: AirQualityPayload = {
+      ...mockModelPayload,
+      current: {
+        ...mockModelPayload.current,
+        usAqi: null,
+        usAqiCategory: null,
+        cpcbAqi: 185,
+        cpcbAqiCategory: 'Moderate',
+        cpcbIsStale: true,
+        cpcbLastUpdated: '2026-11-20T10:00:00Z',
+        isObservedStation: false,
+      },
+    };
+
+    render(
+      <AirDashboard
+        data={staleNullPayload}
+        onRefresh={() => {}}
+        onAskAI={() => {}}
+      />
+    );
+
+    expect(screen.getByText('N/A')).toBeDefined();
+    expect(screen.getByText(/Stale \(>24h\)/i)).toBeDefined();
+    expect(screen.getByText('Atmospheric Dispersion Model')).toBeDefined();
+  });
 });

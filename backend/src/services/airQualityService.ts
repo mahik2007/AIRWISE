@@ -8,7 +8,13 @@ function safeNum(val: unknown, decimals = 1): number | null {
   return Math.round(val * factor) / factor;
 }
 
+function safeUsAqi(val: unknown): number | null {
+  if (typeof val !== 'number' || !Number.isFinite(val) || val < 0 || val > 500) return null;
+  return Math.round(val);
+}
+
 const CPCB_STALE_THRESHOLD_MS = 24 * 60 * 60 * 1000; // 24 hours
+const FUTURE_TIMESTAMP_TOLERANCE_MS = 5 * 60 * 1000; // 5 minutes
 
 export interface CPCBStationData {
   available: boolean;
@@ -59,7 +65,8 @@ export async function fetchCPCBStationData(
           item.num >= 0 &&
           item.num <= 500 &&
           item.stationName.length > 0 &&
-          !Number.isNaN(item.parsedTime)
+          !Number.isNaN(item.parsedTime) &&
+          item.parsedTime <= Date.now() + FUTURE_TIMESTAMP_TOLERANCE_MS
         )
         .sort((a, b) => b.parsedTime - a.parsedTime);
 
@@ -67,13 +74,13 @@ export async function fetchCPCBStationData(
         const best = validRecords[0];
         const isStale = Date.now() - best.parsedTime > CPCB_STALE_THRESHOLD_MS;
         return {
-          available: true,
+          available: !isStale,
           stationName: best.stationName,
           observedAqi: Math.round(best.num),
           lastUpdated: best.r.last_update,
           isStale,
           sourceNote: isStale
-            ? 'Official CPCB city-level station reading (stale: >24h old).'
+            ? 'Historical CPCB city-level station reading is stale (>24h old) and not used as current telemetry. Displaying atmospheric model data.'
             : 'Official Central Pollution Control Board (CPCB) city-level monitoring station reading.',
         };
       }
@@ -108,7 +115,7 @@ export async function fetchAirQuality(
     // Check optional CPCB station adapter
     const cpcbInfo = await fetchCPCBStationData(latitude, longitude, locationName);
 
-    const usAqi = currentData.us_aqi != null ? Math.round(currentData.us_aqi) : null;
+    const usAqi = safeUsAqi(currentData.us_aqi);
     const usAqiMeta = usAqi !== null ? getUsAqiCategory(usAqi) : null;
 
     const eurAqi = currentData.european_aqi != null ? Math.round(currentData.european_aqi) : undefined;
@@ -121,7 +128,7 @@ export async function fetchAirQuality(
     for (let i = 0; i < maxPoints; i++) {
       hourlyPoints.push({
         time: hourlyData.time[i],
-        usAqi: hourlyData.us_aqi[i] != null ? Math.round(hourlyData.us_aqi[i]) : null,
+        usAqi: safeUsAqi(hourlyData.us_aqi?.[i]),
         pm2_5: hourlyData.pm2_5[i] != null ? Math.round(hourlyData.pm2_5[i] * 10) / 10 : null,
         pm10: hourlyData.pm10[i] != null ? Math.round(hourlyData.pm10[i] * 10) / 10 : null,
         ozone: hourlyData.ozone[i] != null ? Math.round(hourlyData.ozone[i] * 10) / 10 : null,
@@ -191,7 +198,7 @@ export async function fetchAirQuality(
       };
     });
 
-    const cpcbAqi = cpcbInfo.available && cpcbInfo.observedAqi !== undefined ? cpcbInfo.observedAqi : undefined;
+    const cpcbAqi = cpcbInfo.observedAqi !== undefined ? cpcbInfo.observedAqi : undefined;
     const cpcbAqiCategory = cpcbAqi !== undefined ? getCpcbAqiCategory(cpcbAqi) : undefined;
 
     return {
