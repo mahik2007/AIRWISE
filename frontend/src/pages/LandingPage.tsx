@@ -103,11 +103,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <p className="text-2xl font-bold text-slate-100">{t('landing.archSub')}</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-2xl bg-[#101e16] border border-[#1d3526] hover:border-emerald-500/40 transition-all flex flex-col justify-between">
+          <div className="grid grid-cols-1 md:grid-cols-3 rounded-2xl border border-[#1d3526] bg-[#0e1913] divide-y md:divide-y-0 md:divide-x divide-[#182d20] overflow-hidden">
+            <div className="p-7 hover:bg-[#112018] transition-colors flex flex-col justify-between">
               <div>
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mb-4">
-                  <Wind className="w-5 h-5" />
+                <div className="flex items-center justify-between mb-5">
+                  <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                    <Wind className="w-4 h-4" />
+                  </div>
+                  <span className="font-mono text-[11px] text-emerald-500/60">01</span>
                 </div>
                 <h3 className="text-lg font-bold text-slate-100 mb-2">{t('landing.q1Title')}</h3>
                 <p className="text-sm text-slate-400 leading-relaxed">
@@ -120,10 +123,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#101e16] border border-[#1d3526] hover:border-emerald-500/40 transition-all flex flex-col justify-between">
+            <div className="p-7 hover:bg-[#112018] transition-colors flex flex-col justify-between">
               <div>
-                <div className="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 text-teal-400 flex items-center justify-center mb-4">
-                  <Compass className="w-5 h-5" />
+                <div className="flex items-center justify-between mb-5">
+                  <div className="w-9 h-9 rounded-lg bg-teal-500/10 border border-teal-500/20 text-teal-400 flex items-center justify-center">
+                    <Compass className="w-4 h-4" />
+                  </div>
+                  <span className="font-mono text-[11px] text-teal-500/60">02</span>
                 </div>
                 <h3 className="text-lg font-bold text-slate-100 mb-2">{t('landing.q2Title')}</h3>
                 <p className="text-sm text-slate-400 leading-relaxed">
@@ -136,10 +142,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#101e16] border border-[#1d3526] hover:border-emerald-500/40 transition-all flex flex-col justify-between">
+            <div className="p-7 hover:bg-[#112018] transition-colors flex flex-col justify-between">
               <div>
-                <div className="w-10 h-10 rounded-xl bg-lime-500/10 border border-lime-500/20 text-lime-400 flex items-center justify-center mb-4">
-                  <Leaf className="w-5 h-5" />
+                <div className="flex items-center justify-between mb-5">
+                  <div className="w-9 h-9 rounded-lg bg-lime-500/10 border border-lime-500/20 text-lime-400 flex items-center justify-center">
+                    <Leaf className="w-4 h-4" />
+                  </div>
+                  <span className="font-mono text-[11px] text-lime-500/60">03</span>
                 </div>
                 <h3 className="text-lg font-bold text-slate-100 mb-2">{t('landing.q3Title')}</h3>
                 <p className="text-sm text-slate-400 leading-relaxed">
