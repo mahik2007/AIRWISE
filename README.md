@@ -75,7 +75,7 @@ npm ci
 cd backend && npm ci
 cd ../frontend && npm ci
 
-# 2. Run tests (83 tests total: 43 backend + 40 frontend)
+# 2. Run tests (87 tests total: 44 backend + 43 frontend)
 cd backend && npm test
 cd ../frontend && npx vitest run
 
