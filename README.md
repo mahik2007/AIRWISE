@@ -41,7 +41,7 @@ Urban air pollution in Indian cities creates a daily decision gap: citizens ofte
        │                   │                       │
        ▼                   ▼                       ▼
 ┌──────────────┐   ┌──────────────┐       ┌──────────────────┐
-│ Open-Meteo   │   │ Google Gemini│       │ CPCB data.gov.in │
+│ Open-Meteo   │   │ OpenRouter AI│       │ CPCB data.gov.in │
 │ CAMS Model   │   │ 2.5 Flash    │       │ (Optional API Key)│
 └──────────────┘   └──────────────┘       └──────────────────┘
 ```
@@ -84,7 +84,8 @@ cd frontend && npx tsc --noEmit && npm run lint && npm run build
 ```
 
 Environment variables (`.env` / Netlify Dashboard):
-- `GEMINI_API_KEY` — Google Gemini API key (optional; deterministic fallback activates if absent)
+- `OPENROUTER_API_KEY` — OpenRouter API key (server-side only; optional, with deterministic fallback if absent)
+- `OPENROUTER_MODEL` — OpenRouter model ID (defaults to `google/gemini-3.8-flash`)
 - `DATA_GOV_IN_API_KEY` — Optional CPCB station API key
 
 ---
