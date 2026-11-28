@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
@@ -64,7 +64,7 @@ export const App: React.FC = () => {
 
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  const loadAirData = async (loc: GeocodingResult) => {
+  const loadAirData = useCallback(async (loc: GeocodingResult) => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
     }
@@ -89,11 +89,14 @@ export const App: React.FC = () => {
         setLoading(false);
       }
     }
-  };
+  }, [t]);
 
   useEffect(() => {
-    loadAirData(currentCity);
-  }, [currentCity]);
+    const id = setTimeout(() => {
+      void loadAirData(currentCity);
+    }, 0);
+    return () => clearTimeout(id);
+  }, [currentCity, loadAirData]);
 
   const handleSelectCity = (city: GeocodingResult) => {
     setCurrentCity(city);

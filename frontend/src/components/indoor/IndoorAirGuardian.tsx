@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
-  Home, Wind, Flame, Sparkles, CheckCircle2, AlertTriangle, 
-  Layers, ShieldAlert, ThermometerSnowflake, Droplets, ArrowUpRight 
+  Home, Wind, Flame, Sparkles, CheckCircle2, 
+  Layers, ThermometerSnowflake 
 } from 'lucide-react';
 import { AirQualityPayload } from '../../types';
 
@@ -12,7 +12,6 @@ interface IndoorAirGuardianProps {
 
 export const IndoorAirGuardian: React.FC<IndoorAirGuardianProps> = ({ airQualityData }) => {
   const { t } = useTranslation();
-  const [selectedRoom, setSelectedRoom] = useState<'living' | 'bedroom' | 'kitchen'>('living');
   const [roomArea, setRoomArea] = useState<number>(20);
   const ceilingHeight = 2.8;
   const recommendedCadr = Math.round(roomArea * ceilingHeight * 4.5);
@@ -105,7 +104,7 @@ export const IndoorAirGuardian: React.FC<IndoorAirGuardianProps> = ({ airQuality
 
       {/* Grid of 4 Core Indoor Pillars */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {guidanceCards.map((card, i) => {
+        {guidanceCards.map((card) => {
           const Icon = card.icon;
           return (
             <div

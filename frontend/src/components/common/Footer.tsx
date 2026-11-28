@@ -2,6 +2,8 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Wind, ShieldCheck, Database, HeartHandshake } from 'lucide-react';
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export const Footer: React.FC = () => {
   const { t } = useTranslation();
 
@@ -75,7 +77,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="pt-6 border-t border-[#15241b] flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500">
-          <p>© {new Date().getFullYear()} {t('footer.copyright')}</p>
+          <p>© {CURRENT_YEAR} {t('footer.copyright')}</p>
           <p className="mt-2 sm:mt-0">{t('footer.poweredBy')}</p>
         </div>
       </div>

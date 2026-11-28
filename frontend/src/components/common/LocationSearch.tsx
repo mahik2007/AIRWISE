@@ -34,8 +34,6 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
 
   useEffect(() => {
     if (query.trim().length < 2) {
-      setResults([]);
-      setErrorMessage(null);
       return;
     }
 

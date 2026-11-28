@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Wind, Activity, Bot, Calendar, Home, ArrowLeftRight, Award, Menu, X, MapPin } from 'lucide-react';
+import { Wind, Activity, Bot, Calendar, Home, ArrowLeftRight, Award, Menu, X } from 'lucide-react';
 import { LocationSearch } from './LocationSearch';
 import { LanguageSelector } from './LanguageSelector';
 import { GeocodingResult } from '../../types';

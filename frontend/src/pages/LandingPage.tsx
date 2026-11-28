@@ -1,8 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
-  Wind, Shield, ArrowRight, Zap, Leaf, CheckCircle2, ChevronRight, Activity, 
-  MapPin, Sparkles, AlertCircle, Compass, Users
+  Wind, ArrowRight, Zap, Leaf, CheckCircle2, ChevronRight, Activity, 
+  Sparkles, AlertCircle, Compass
 } from 'lucide-react';
 import { LocationSearch } from '../components/common/LocationSearch';
 import { GeocodingResult } from '../types';

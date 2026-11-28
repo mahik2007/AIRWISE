@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
   Bot, Send, User, Sparkles, AlertCircle, CheckCircle2, 
-  HelpCircle, ShieldAlert, CornerDownRight, Loader2 
+  Loader2 
 } from 'lucide-react';
 import { sendChatMessage } from '../../services/api';
-import { AirQualityPayload, ChatMessage, ChatRecommendationResponse } from '../../types';
+import { AirQualityPayload, ChatMessage } from '../../types';
 
 interface AIAssistantProps {
   airQualityData?: AirQualityPayload;
@@ -16,7 +16,7 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({ airQualityData, defaul
   const { t, i18n } = useTranslation();
   const currentLang = i18n.language?.startsWith('hi') ? 'hi' : 'en';
 
-  const [messages, setMessages] = useState<ChatMessage[]>([
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: 'init-1',
       role: 'assistant',

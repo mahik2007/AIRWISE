@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
   Calendar, Sun, Briefcase, Sunset, Moon, ShieldAlert, 
-  CheckCircle, ArrowRight, Clock, UserCheck, AlertTriangle 
+  CheckCircle, AlertTriangle 
 } from 'lucide-react';
 import { AirQualityPayload } from '../../types';
 
@@ -154,7 +154,7 @@ export const DailyPlanner: React.FC<DailyPlannerProps> = ({ airQualityData, onLo
 
       {/* Timeline Routine */}
       <div className="space-y-4">
-        {routine.map((item, index) => {
+        {routine.map((item) => {
           const Icon = item.icon;
           const isDone = !!completedSteps[item.id];
 

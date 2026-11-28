@@ -15,7 +15,7 @@ Urban air pollution in Indian cities creates a daily decision gap: citizens ofte
 ## Core Features
 
 1. **Environmental Intelligence Dashboard**: Displays US EPA AQI, European AQI, and (when configured) Indian CPCB NAQI with explicit data-provenance badges (Observed Ground Station vs. Atmospheric Dispersion Model). Includes a 6-pollutant WHO 2021 guideline comparison matrix with averaging-period compatibility checks, a 24–36 hour diurnal forecast chart (US AQI and PM2.5 modes), and a 5-day synoptic outlook.
-2. **AI Air-Quality Assistant (AIRWISE AI)**: Powered by Google Gemini 2.5 Flash with strict grounding rules (never fabricates readings, never diagnoses medical conditions, discloses missing telemetry) and a deterministic rule-based fallback engine across 5 intent categories in both English and Hindi.
+2. **AI Air-Quality Assistant (AIRWISE AI)**: Powered by OpenRouter (`google/gemini-3.8-flash` default) with strict grounding rules (never fabricates readings, never diagnoses medical conditions, discloses missing telemetry) and a deterministic rule-based fallback engine across 5 intent categories in both English and Hindi.
 3. **Personalised Daily Planner**: Dynamic, AQI-conditional daily schedules tailored for 4 personas (Student, Working Professional, Homemaker, Caregiver) with localized English and Hindi routines.
 4. **Indoor Air Guardian**: Room-specific protection guidance (ventilation timing, kitchen source control, dust reduction) and an interactive Room-Volume CADR Calculator (`Room Area × 2.8m × 4.5 ACH`). Explicitly discloses that indoor air is unmonitored by sensors.
 5. **Green Choice Engine**: Transparent transport emissions comparison (Electric Metro, Public Bus, Carpool, Two-Wheeler, Solo Car, Cycle/Walk, WFH) using documented ARAI/DEFRA/CPCB factors, plus a full bilingual trade-off matrix.
@@ -61,7 +61,7 @@ Urban air pollution in Indian cities creates a daily decision gap: citizens ofte
 ## Security & Privacy
 
 - **Input Validation**: All API endpoints validate payloads with **Zod 4.6.7** (0 known vulnerabilities across root, backend, and frontend).
-- **API Key Isolation**: `GEMINI_API_KEY` and `DATA_GOV_IN_API_KEY` are accessed strictly server-side.
+- **API Key Isolation**: `OPENROUTER_API_KEY` and `DATA_GOV_IN_API_KEY` are accessed strictly server-side.
 - **Rate Limiting**: IP-based sliding window (30 requests/minute per container) on `/api/chat`.
 - **Privacy**: No user accounts, no server-side personal data storage, and no tracking.
 

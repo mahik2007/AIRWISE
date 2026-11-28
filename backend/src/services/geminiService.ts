@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai';
+import { z } from 'zod';
 import { ChatRecommendationResponse } from '../types/airQuality.js';
 import {
   getChildProtectionFallback,
@@ -67,8 +67,21 @@ CRITICAL OPERATIONAL RULES:
    }
    Output ONLY valid JSON. No markdown backticks, no markdown fencing, no leading or trailing conversational chatter.`;
 
+const ChatRecommendationSchema = z.object({
+  recommendation: z.string().min(1),
+  whyItMatters: z.string().min(1),
+  practicalSteps: z.array(z.string().min(1)).min(1),
+  expectedBenefit: z.string().min(1),
+  relevantLimitations: z.string().min(1),
+});
+
+const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
+const DEFAULT_OPENROUTER_MODEL = 'google/gemini-3.8-flash';
+const OPENROUTER_TIMEOUT_MS = 12000;
+
 export async function generateChatRecommendation(context: ChatContextInput): Promise<ChatRecommendationResponse> {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  const model = process.env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL;
 
   // Fallback if no API key is configured
   if (!apiKey) {
@@ -76,8 +89,6 @@ export async function generateChatRecommendation(context: ChatContextInput): Pro
   }
 
   try {
-    const ai = new GoogleGenAI({ apiKey });
-
     // Prepare contextual grounding text
     let contextDescription = `User Question: "${context.userMessage}"\n`;
 
@@ -111,32 +122,51 @@ export async function generateChatRecommendation(context: ChatContextInput): Pro
       contextDescription += `\nLANGUAGE REQUIREMENT: Respond in natural, fluent, easily understandable Hindi (हिन्दी). Preserve technical terms and acronyms (US AQI, PM2.5, PM10, NO2, N95, HEPA, CADR) and explain them clearly in Hindi.\n`;
     }
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: [
-        {
-          role: 'user',
-          parts: [{ text: `${SYSTEM_PROMPT}\n\nContext:\n${contextDescription}` }],
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), OPENROUTER_TIMEOUT_MS);
+
+    let res: Response;
+    try {
+      res = await fetch(OPENROUTER_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+          'HTTP-Referer': 'https://airwisee.netlify.app/',
+          'X-Title': 'AIRWISE',
         },
-      ],
-      config: {
-        temperature: 0.2, // lower temperature for factual grounding
-        responseMimeType: 'application/json',
-      },
-    });
+        body: JSON.stringify({
+          model,
+          temperature: 0.2,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: SYSTEM_PROMPT },
+            { role: 'user', content: `Context:\n${contextDescription}` },
+          ],
+        }),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
 
-    const responseText = response.text?.trim() || '{}';
+    if (!res.ok) {
+      throw new Error(`OpenRouter HTTP ${res.status}`);
+    }
+
+    const data = await res.json() as { choices?: Array<{ message?: { content?: string } }> };
+    const responseText = data?.choices?.[0]?.message?.content?.trim();
+    if (!responseText) {
+      throw new Error('Empty OpenRouter response');
+    }
+
     const parsed = JSON.parse(responseText);
+    const validatedOutput = ChatRecommendationSchema.safeParse(parsed);
+    if (!validatedOutput.success) {
+      throw new Error('Invalid OpenRouter JSON schema');
+    }
 
-    return {
-      recommendation: parsed.recommendation || 'Stay informed and reduce prolonged exposure during peak smog intervals.',
-      whyItMatters: parsed.whyItMatters || 'Fine particulates (PM2.5) penetrate deep into the respiratory tract and bloodstream.',
-      practicalSteps: Array.isArray(parsed.practicalSteps) && parsed.practicalSteps.length > 0
-        ? parsed.practicalSteps
-        : ['Monitor local air quality hourly.', 'Keep windows shut during early morning temperature inversions.'],
-      expectedBenefit: parsed.expectedBenefit || 'Reduces particulate inhalation load and mitigates smog exposure.',
-      relevantLimitations: parsed.relevantLimitations || 'General air quality guidance; individual health risks should be evaluated with a doctor.',
-    };
+    return validatedOutput.data;
   } catch (error: unknown) {
     const err = error as { name?: string; status?: number | string; statusCode?: number | string };
     const errorType = err?.name || 'Error';

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
-  Award, TrendingUp, CheckCircle2, Trash2, Calendar, 
-  Leaf, Zap, Plus, ArrowUpRight, ShieldCheck 
+  Award, TrendingUp, CheckCircle2, Trash2, 
+  Leaf, Plus 
 } from 'lucide-react';
 import { SavedActivity } from '../../types';
 import { formatDate } from '../../utils/formatters';
@@ -23,7 +23,6 @@ export const MyImpact: React.FC<MyImpactProps> = ({
   const { t } = useTranslation();
   const [customTitle, setCustomTitle] = useState('');
   const [customCategory, setCustomCategory] = useState<'commute' | 'indoor' | 'energy' | 'waste'>('commute');
-  const [customDistance, setCustomDistance] = useState(10);
 
   // Compute cumulative savings strictly from quantified entries
   const quantifiedCo2Items = activities.filter((item) => item.co2SavedGrams !== null);

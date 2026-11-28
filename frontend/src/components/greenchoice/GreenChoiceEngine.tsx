@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
   ArrowLeftRight, Car, Bus, Train, Bike, Footprints, 
-  Leaf, Info, ShieldCheck, Zap, PlusCircle 
+  Zap, PlusCircle 
 } from 'lucide-react';
 import { calculateTransportSavings } from '../../services/api';
 import { TransportComparison } from '../../types';
