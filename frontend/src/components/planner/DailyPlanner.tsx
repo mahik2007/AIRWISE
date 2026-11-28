@@ -40,177 +40,40 @@ export const DailyPlanner: React.FC<DailyPlannerProps> = ({ airQualityData, onLo
 
   // Persona routines grounded in pollution condition
   const getRoutineForPersona = (persona: PersonaType) => {
-    switch (persona) {
-      case 'student':
-        return [
-          {
-            id: 'st-1',
-            time: '06:30 AM - 08:00 AM',
-            title: 'Morning Campus Commute',
-            icon: Sun,
-            recommendation: isHighPollution
-              ? 'Wear an N95 respirator during morning transit. Heavy ground-level thermal smog is peaked.'
-              : 'Active commuting feasible; walk or cycle short distances.',
-            practicalStep: 'Avoid open auto-rickshaws if AQI > 200; opt for metro or closed bus.',
-            savings: { co2: 300, pm: 0.05 },
-          },
-          {
-            id: 'st-2',
-            time: '11:00 AM - 01:00 PM',
-            title: 'Study & Library Session',
-            icon: Briefcase,
-            recommendation: 'Choose air-conditioned or filtered library reading rooms to minimize particulate exposure.',
-            practicalStep: 'Hydrate frequently to support mucosal airway clearance.',
-            savings: { co2: 50, pm: 0.01 },
-          },
-          {
-            id: 'st-3',
-            time: '04:30 PM - 06:00 PM',
-            title: 'Sports & Extracurriculars',
-            icon: Sunset,
-            recommendation: isHighPollution
-              ? 'Strictly shift sports indoors. Avoid strenuous high-ventilation workouts on outdoor fields.'
-              : 'Outdoor games permitted while sun is still warming surface layers.',
-            practicalStep: 'Replace outdoor football/running with indoor badminton or gym workout if AQI > 150.',
-            savings: { co2: 100, pm: 0.02 },
-          },
-          {
-            id: 'st-4',
-            time: '08:00 PM - 10:00 PM',
-            title: 'Evening Study & Rest',
-            icon: Moon,
-            recommendation: 'Keep dormitory or bedroom windows closed against night smog inversion.',
-            practicalStep: 'Damp-mop study desk instead of dry dusting.',
-            savings: { co2: 0, pm: 0.01 },
-          },
-        ];
+    const times: Record<PersonaType, [string, string, string, string]> = {
+      student: ['06:30 AM - 08:00 AM', '11:00 AM - 01:00 PM', '04:30 PM - 06:00 PM', '08:00 PM - 10:00 PM'],
+      working_professional: ['07:30 AM - 09:30 AM', '12:30 PM - 02:00 PM', '06:00 PM - 08:00 PM', '09:00 PM - 11:00 PM'],
+      homemaker: ['07:00 AM - 09:00 AM', '12:00 PM - 03:00 PM', '05:00 PM - 07:00 PM', '08:30 PM - 10:30 PM'],
+      caregiver: ['06:00 AM - 08:30 AM', '11:00 AM - 01:30 PM', '04:00 PM - 06:00 PM', '08:00 PM - 10:00 PM'],
+    };
+    const savingsMap: Record<PersonaType, Array<{ co2: number; pm: number }>> = {
+      student: [{ co2: 300, pm: 0.05 }, { co2: 50, pm: 0.01 }, { co2: 100, pm: 0.02 }, { co2: 0, pm: 0.01 }],
+      working_professional: [{ co2: 850, pm: 0.12 }, { co2: 200, pm: 0.03 }, { co2: 400, pm: 0.06 }, { co2: 150, pm: 0.01 }],
+      homemaker: [{ co2: 50, pm: 0.02 }, { co2: 120, pm: 0.04 }, { co2: 80, pm: 0.02 }, { co2: 50, pm: 0.01 }],
+      caregiver: [{ co2: 50, pm: 0.02 }, { co2: 0, pm: 0.01 }, { co2: 100, pm: 0.03 }, { co2: 60, pm: 0.03 }],
+    };
+    const icons = [Sun, Briefcase, Sunset, Moon];
+    const prefixMap: Record<PersonaType, string> = {
+      student: 'st',
+      working_professional: 'wp',
+      homemaker: 'hm',
+      caregiver: 'cg',
+    };
 
-      case 'working_professional':
-        return [
-          {
-            id: 'wp-1',
-            time: '07:30 AM - 09:30 AM',
-            title: 'Peak Morning Commute',
-            icon: Sun,
-            recommendation: isHighPollution
-              ? 'Avoid open two-wheelers. Utilize electric metro rail or shared cab with recirculated AC air.'
-              : 'Standard commute. Carpool or ride public transit to prevent congestion emissions.',
-            practicalStep: 'Set vehicle ventilation to internal recirculation mode when passing through major traffic corridors.',
-            savings: { co2: 850, pm: 0.12 },
-          },
-          {
-            id: 'wp-2',
-            time: '12:30 PM - 02:00 PM',
-            title: 'Lunch Break & Errands',
-            icon: Briefcase,
-            recommendation: 'Check current hourly AQI before planning outdoor errands; avoid exposure during active smog peaks.',
-            practicalStep: 'Consolidate multiple short trips into a single walk or shared ride when air quality permits.',
-            savings: { co2: 200, pm: 0.03 },
-          },
-          {
-            id: 'wp-3',
-            time: '06:00 PM - 08:00 PM',
-            title: 'Evening Return Commute',
-            icon: Sunset,
-            recommendation: isHighPollution
-              ? 'Evening rush hour coincides with smog accumulation. Wear N95 respirator if walking or waiting at bus stops.'
-              : 'Smooth commute; consider staggered departure to avoid bottleneck idling.',
-            practicalStep: 'Avoid idling engine during extended traffic lights (>30 seconds).',
-            savings: { co2: 400, pm: 0.06 },
-          },
-          {
-            id: 'wp-4',
-            time: '09:00 PM - 11:00 PM',
-            title: 'Home Wind-Down',
-            icon: Moon,
-            recommendation: 'Seal balcony and exterior doors. Run air filtration unit on sleep mode.',
-            practicalStep: 'Turn off unnecessary standby electronics to lower collective grid power emissions.',
-            savings: { co2: 150, pm: 0.01 },
-          },
-        ];
-
-      case 'homemaker':
-        return [
-          {
-            id: 'hm-1',
-            time: '07:00 AM - 09:00 AM',
-            title: 'Kitchen & Morning Prep',
-            icon: Sun,
-            recommendation: 'Keep exterior windows latched during morning hours when outdoor smog concentrations typically peak.',
-            practicalStep: 'Turn on kitchen range hood or exhaust fan 1 minute before lighting gas burner to avoid NO2 buildup.',
-            savings: { co2: 50, pm: 0.02 },
-          },
-          {
-            id: 'hm-2',
-            time: '12:00 PM - 03:00 PM',
-            title: 'Ventilation & Housekeeping Window',
-            icon: Briefcase,
-            recommendation: 'Before opening windows, check current hourly outdoor AQI. If outdoor air quality is elevated or unverified, keep windows sealed. (Indoor sensors unmonitored).',
-            practicalStep: 'Use microfiber damp mops instead of traditional broomsticks to trap fine dust rather than resuspending it.',
-            savings: { co2: 120, pm: 0.04 },
-          },
-          {
-            id: 'hm-3',
-            time: '05:00 PM - 07:00 PM',
-            title: 'Evening Cooking & Children Return',
-            icon: Sunset,
-            recommendation: 'Cover pans during frying and simmer operations to cut ultrafine oil aerosol dispersion.',
-            practicalStep: 'Wipe kitchen surfaces with warm water rather than aerosolized chemical air fresheners.',
-            savings: { co2: 80, pm: 0.02 },
-          },
-          {
-            id: 'hm-4',
-            time: '08:30 PM - 10:30 PM',
-            title: 'Night Air Quality Lock',
-            icon: Moon,
-            recommendation: 'Secure door gaps with rolled towels or draft stoppers if outside air smells of smoke.',
-            practicalStep: 'Run HEPA purifier in the bedroom 30 minutes before sleep.',
-            savings: { co2: 50, pm: 0.01 },
-          },
-        ];
-
-      case 'caregiver':
-        return [
-          {
-            id: 'cg-1',
-            time: '06:00 AM - 08:30 AM',
-            title: 'Elderly & Child Vulnerability Shield',
-            icon: Sun,
-            recommendation: isHighPollution
-              ? 'CRITICAL ALERT: Strictly cancel morning outdoor walks for elderly individuals or asthmatic children.'
-              : 'Gentle garden strolls safe, but dress warmly to prevent cold-air airway hypersensitivity.',
-            practicalStep: 'Substitute outdoor walks with indoor stretching or seated chair yoga.',
-            savings: { co2: 50, pm: 0.02 },
-          },
-          {
-            id: 'cg-2',
-            time: '11:00 AM - 01:30 PM',
-            title: 'Sunlight Exposure & Medication Checks',
-            icon: Briefcase,
-            recommendation: 'Allow seniors to sit in sunny glass-enclosed balconies where sunlight is received without direct smog drafts.',
-            practicalStep: 'Check pulse-oximeter and ensure quick-relief inhalers are within reach.',
-            savings: { co2: 0, pm: 0.01 },
-          },
-          {
-            id: 'cg-3',
-            time: '04:00 PM - 06:00 PM',
-            title: 'Controlled Afternoon Activity',
-            icon: Sunset,
-            recommendation: 'If taking children out, keep duration under 30 minutes and avoid traffic-congested roads.',
-            practicalStep: 'Fitted pediatric/small N95 respirators required if AQI > 150.',
-            savings: { co2: 100, pm: 0.03 },
-          },
-          {
-            id: 'cg-4',
-            time: '08:00 PM - 10:00 PM',
-            title: 'Night Respiratory Comfort',
-            icon: Moon,
-            recommendation: 'Ensure clean air bedroom buffer. Maintain comfortable 40-50% relative indoor humidity.',
-            practicalStep: 'Avoid lighting incense sticks, mosquito coils, or scented candles in bedrooms.',
-            savings: { co2: 60, pm: 0.03 },
-          },
-        ];
-    }
+    return [1, 2, 3, 4].map((stepNum, idx) => {
+      const stepKey = `step${stepNum}`;
+      const base = `planner.routines.${persona}.${stepKey}`;
+      const recKey = isHighPollution ? `${base}.recommendation_high` : `${base}.recommendation_normal`;
+      return {
+        id: `${prefixMap[persona]}-${stepNum}`,
+        time: times[persona][idx],
+        title: t(`${base}.title`),
+        icon: icons[idx],
+        recommendation: t(recKey, { defaultValue: t(`${base}.recommendation`) }),
+        practicalStep: t(`${base}.practicalStep`),
+        savings: savingsMap[persona][idx],
+      };
+    });
   };
 
   const routine = getRoutineForPersona(selectedPersona);

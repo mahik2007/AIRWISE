@@ -28,7 +28,7 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
   const { t, i18n } = useTranslation();
   const [activeChartMetric, setActiveChartMetric] = useState<'aqi' | 'pm25'>('aqi');
   const current = data.current;
-  const aqiStyle = getAqiColor(current.usAqi);
+  const aqiStyle = getAqiColor(current.usAqi ?? 0);
   const eurAqiBadge = current.europeanAqi !== undefined ? getEuropeanAqiBadge(current.europeanAqi) : null;
 
   // Pollutant scientific matrix with strict WHO 2021 guidelines & averaging-period compatibility check
@@ -119,8 +119,8 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
   const maxForecastPm25 = Math.max(...chartData.map((d) => d.pm25 || 0));
 
   // Determine protocol states based on AQI severity
-  const isSevere = current.usAqi > 200;
-  const isElevated = current.usAqi > 100;
+  const isSevere = current.usAqi !== null && current.usAqi > 200;
+  const isElevated = current.usAqi !== null && current.usAqi > 100;
 
   // Health Guidance Status Badges - accurately communicating evidence-based recommendation levels
   const maskBadge = isSevere 
@@ -238,7 +238,7 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
                 <span className="text-[11px] text-slate-400 font-mono hidden sm:inline">{t('dashboard.scaleIndexRange')}</span>
               </div>
               <span className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide border ${aqiStyle.badge}`}>
-                {current.usAqiCategory}
+                {current.usAqiCategory || t('dashboard.dataUnavailable', 'Data Unavailable')}
               </span>
             </div>
 
@@ -246,9 +246,9 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
             <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-4 my-3">
               <span 
                 className={`text-7xl sm:text-8xl font-black font-mono tracking-tighter tabular-nums ${aqiStyle.text}`} 
-                aria-label={`US Air Quality Index ${current.usAqi}, Category: ${current.usAqiCategory}`}
+                aria-label={current.usAqi !== null ? `US Air Quality Index ${current.usAqi}, Category: ${current.usAqiCategory}` : 'US Air Quality Index unavailable'}
               >
-                {current.usAqi}
+                {current.usAqi !== null ? current.usAqi : 'N/A'}
               </span>
               <div className="space-y-1">
                 <div className="text-xs uppercase font-mono tracking-wider font-semibold text-slate-300">
@@ -267,7 +267,9 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
                 <span>{t('dashboard.currentHealthDirective')}</span>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">
-                {current.usAqi > 150
+                {current.usAqi === null
+                  ? t('dashboard.advisoryUnavailable', 'Live US AQI telemetry is currently unavailable. Exercise standard urban air quality precautions.')
+                  : current.usAqi > 150
                   ? t('dashboard.advisoryHigh')
                   : current.usAqi > 80
                   ? t('dashboard.advisoryModerate')
@@ -640,7 +642,11 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
 
         {/* Screen-reader accessible data summary */}
         <p className="sr-only">
-          Hourly forecast shows peak predicted US AQI of {maxForecastAqi} and peak PM2.5 of {maxForecastPm25} micrograms per cubic meter over the next 24 to 36 hours.
+          {t('dashboard.forecast.srSummary', {
+            maxAqi: maxForecastAqi,
+            maxPm25: maxForecastPm25,
+            defaultValue: `Hourly forecast shows peak predicted US AQI of ${maxForecastAqi} and peak PM2.5 of ${maxForecastPm25} micrograms per cubic meter over the next 24 to 36 hours.`,
+          })}
         </p>
 
         {/* Recharts Visualization - key includes i18n.language and metric to force clean SVG repainting on locale or mode switch */}
@@ -759,7 +765,7 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
           {data.dailyForecast.map((day) => {
-            const dayAqiStyle = getAqiColor(day.maxUsAqi);
+            const dayAqiStyle = getAqiColor(day.maxUsAqi ?? 0);
             return (
               <div
                 key={day.date}
@@ -772,7 +778,7 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
 
                   <div className="mt-3 flex items-baseline gap-1.5">
                     <span className={`text-3xl font-extrabold font-mono tabular-nums ${dayAqiStyle.text}`}>
-                      {day.maxUsAqi}
+                      {day.maxUsAqi !== null ? day.maxUsAqi : 'N/A'}
                     </span>
                     <span className="text-[10px] uppercase font-mono text-slate-400">{t('dashboard.outlook.peakAqi')}</span>
                   </div>

@@ -80,7 +80,7 @@ export const MyImpact: React.FC<MyImpactProps> = ({
             <span className="text-sm font-normal text-slate-400">kg CO₂</span>
           </div>
           <span className="text-[11px] text-slate-500 mt-2 block">
-            Equal to ~{Math.round(totalCo2Grams / 180)} km of solo car travel eliminated
+            {t('impact.co2Equivalent', { km: Math.round(totalCo2Grams / 180), defaultValue: `Equal to ~${Math.round(totalCo2Grams / 180)} km of solo car travel eliminated` })}
           </span>
         </div>
 
@@ -94,7 +94,7 @@ export const MyImpact: React.FC<MyImpactProps> = ({
             <span className="text-sm font-normal text-slate-400">grams</span>
           </div>
           <span className="text-[11px] text-slate-500 mt-2 block">
-            Direct airborne particulates kept out of roadside neighborhoods
+            {t('impact.pmContext', 'Direct airborne particulates kept out of roadside neighborhoods')}
           </span>
         </div>
 
@@ -208,7 +208,7 @@ export const MyImpact: React.FC<MyImpactProps> = ({
                 <div>
                   <div className="font-semibold text-slate-200">{item.title}</div>
                   <div className="text-[10px] text-slate-500 mt-0.5">
-                    {formatDate(item.date)} • Category: <span className="capitalize">{item.category}</span>
+                    {formatDate(item.date)} • {t('impact.labelCategory', 'Category')}: <span className="capitalize">{item.category}</span>
                   </div>
                 </div>
                 <div className="flex items-center space-x-3">

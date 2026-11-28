@@ -92,11 +92,11 @@ export async function fetchAirQuality(
     // Check optional CPCB station adapter
     const cpcbInfo = await fetchCPCBStationData(latitude, longitude, locationName);
 
-    const usAqi = Math.round(currentData.us_aqi ?? 0);
-    const usAqiMeta = getUsAqiCategory(usAqi);
+    const usAqi = currentData.us_aqi != null ? Math.round(currentData.us_aqi) : null;
+    const usAqiMeta = usAqi !== null ? getUsAqiCategory(usAqi) : null;
 
-    const eurAqi = currentData.european_aqi ? Math.round(currentData.european_aqi) : undefined;
-    const eurAqiCategory = eurAqi ? getEuropeanAqiCategory(eurAqi) : undefined;
+    const eurAqi = currentData.european_aqi != null ? Math.round(currentData.european_aqi) : undefined;
+    const eurAqiCategory = eurAqi !== undefined ? getEuropeanAqiCategory(eurAqi) : undefined;
 
     // Process hourly points (limit next 24-48 hours for performance & precision)
     const hourlyPoints: HourlyForecastPoint[] = [];
@@ -105,38 +105,78 @@ export async function fetchAirQuality(
     for (let i = 0; i < maxPoints; i++) {
       hourlyPoints.push({
         time: hourlyData.time[i],
-        usAqi: Math.round(hourlyData.us_aqi[i] ?? 0),
-        pm2_5: Math.round((hourlyData.pm2_5[i] ?? 0) * 10) / 10,
-        pm10: Math.round((hourlyData.pm10[i] ?? 0) * 10) / 10,
-        ozone: Math.round((hourlyData.ozone[i] ?? 0) * 10) / 10,
-        nitrogenDioxide: Math.round((hourlyData.nitrogen_dioxide[i] ?? 0) * 10) / 10,
+        usAqi: hourlyData.us_aqi[i] != null ? Math.round(hourlyData.us_aqi[i]) : null,
+        pm2_5: hourlyData.pm2_5[i] != null ? Math.round(hourlyData.pm2_5[i] * 10) / 10 : null,
+        pm10: hourlyData.pm10[i] != null ? Math.round(hourlyData.pm10[i] * 10) / 10 : null,
+        ozone: hourlyData.ozone[i] != null ? Math.round(hourlyData.ozone[i] * 10) / 10 : null,
+        nitrogenDioxide: hourlyData.nitrogen_dioxide[i] != null ? Math.round(hourlyData.nitrogen_dioxide[i] * 10) / 10 : null,
       });
     }
 
     // Synthesize 5-day forecast aggregates from hourly points
-    const dailyMap: Record<string, { aqiMax: number; pm25Sum: number; count: number }> = {};
+    const dailyMap: Record<string, {
+      aqiMax: number | null;
+      pm25Sum: number; pm25Count: number;
+      pm10Sum: number; pm10Count: number;
+      o3Sum: number; o3Count: number;
+      no2Sum: number; no2Count: number;
+    }> = {};
     for (let i = 0; i < hourlyData.time.length; i++) {
       const dateStr = hourlyData.time[i].split('T')[0];
       if (!dailyMap[dateStr]) {
-        dailyMap[dateStr] = { aqiMax: 0, pm25Sum: 0, count: 0 };
+        dailyMap[dateStr] = {
+          aqiMax: null,
+          pm25Sum: 0, pm25Count: 0,
+          pm10Sum: 0, pm10Count: 0,
+          o3Sum: 0, o3Count: 0,
+          no2Sum: 0, no2Count: 0,
+        };
       }
-      const aqi = hourlyData.us_aqi[i] ?? 0;
-      const pm25 = hourlyData.pm2_5[i] ?? 0;
-      dailyMap[dateStr].aqiMax = Math.max(dailyMap[dateStr].aqiMax, aqi);
-      dailyMap[dateStr].pm25Sum += pm25;
-      dailyMap[dateStr].count += 1;
+      const aqi = hourlyData.us_aqi[i];
+      if (aqi != null) {
+        dailyMap[dateStr].aqiMax = dailyMap[dateStr].aqiMax !== null ? Math.max(dailyMap[dateStr].aqiMax, aqi) : aqi;
+      }
+      if (hourlyData.pm2_5[i] != null) {
+        dailyMap[dateStr].pm25Sum += hourlyData.pm2_5[i];
+        dailyMap[dateStr].pm25Count += 1;
+      }
+      if (hourlyData.pm10[i] != null) {
+        dailyMap[dateStr].pm10Sum += hourlyData.pm10[i];
+        dailyMap[dateStr].pm10Count += 1;
+      }
+      if (hourlyData.ozone[i] != null) {
+        dailyMap[dateStr].o3Sum += hourlyData.ozone[i];
+        dailyMap[dateStr].o3Count += 1;
+      }
+      if (hourlyData.nitrogen_dioxide[i] != null) {
+        dailyMap[dateStr].no2Sum += hourlyData.nitrogen_dioxide[i];
+        dailyMap[dateStr].no2Count += 1;
+      }
     }
 
     const dailyForecast: DailyForecastPoint[] = Object.keys(dailyMap).slice(0, 5).map(dateStr => {
       const item = dailyMap[dateStr];
-      const avgPm = Math.round((item.pm25Sum / (item.count || 1)) * 10) / 10;
-      const aqiCat = getUsAqiCategory(item.aqiMax);
+      const avgPm = item.pm25Count > 0 ? Math.round((item.pm25Sum / item.pm25Count) * 10) / 10 : null;
+      const avgPm10 = item.pm10Count > 0 ? item.pm10Sum / item.pm10Count : null;
+      const avgO3 = item.o3Count > 0 ? item.o3Sum / item.o3Count : null;
+      const avgNo2 = item.no2Count > 0 ? item.no2Sum / item.no2Count : null;
+
+      const ratios: Array<{ name: string; ratio: number }> = [];
+      if (avgPm !== null) ratios.push({ name: 'PM2.5', ratio: avgPm / 15 });
+      if (avgPm10 !== null) ratios.push({ name: 'PM10', ratio: avgPm10 / 45 });
+      if (avgO3 !== null) ratios.push({ name: 'O₃', ratio: avgO3 / 100 });
+      if (avgNo2 !== null) ratios.push({ name: 'NO₂', ratio: avgNo2 / 25 });
+      ratios.sort((a, b) => b.ratio - a.ratio);
+      const dominantPollutant = ratios.length > 0 ? ratios[0].name : 'Unknown';
+
+      const maxAqi = item.aqiMax !== null ? Math.round(item.aqiMax) : null;
+      const aqiCat = maxAqi !== null ? getUsAqiCategory(maxAqi).category : 'Data Unavailable';
       return {
         date: dateStr,
-        maxUsAqi: Math.round(item.aqiMax),
+        maxUsAqi: maxAqi,
         avgPm2_5: avgPm,
-        dominantPollutant: 'PM2.5',
-        conditionSummary: aqiCat.category,
+        dominantPollutant,
+        conditionSummary: aqiCat,
       };
     });
 
@@ -153,7 +193,7 @@ export async function fetchAirQuality(
       },
       current: {
         usAqi,
-        usAqiCategory: usAqiMeta.category,
+        usAqiCategory: usAqiMeta ? usAqiMeta.category : null,
         europeanAqi: eurAqi,
         europeanAqiCategory: eurAqiCategory,
         cpcbAqi,

@@ -37,6 +37,7 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({ airQualityData, defaul
 
   const [input, setInput] = useState(defaultPrompt || '');
   const [loading, setLoading] = useState(false);
+  const [hasPurifier, setHasPurifier] = useState<boolean>(false);
   const [userRole, setUserRole] = useState<'student' | 'working_professional' | 'homemaker' | 'caregiver' | 'general'>('general');
 
   const suggestedPrompts = currentLang === 'hi' ? [
@@ -79,8 +80,8 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({ airQualityData, defaul
           country: airQualityData.location.country,
         } : undefined,
         airQuality: airQualityData ? {
-          usAqi: airQualityData.current.usAqi,
-          usAqiCategory: airQualityData.current.usAqiCategory,
+          usAqi: airQualityData.current.usAqi ?? undefined,
+          usAqiCategory: airQualityData.current.usAqiCategory ?? undefined,
           europeanAqi: airQualityData.current.europeanAqi,
           pm2_5: airQualityData.current.pm2_5.value,
           pm10: airQualityData.current.pm10.value,
@@ -91,7 +92,7 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({ airQualityData, defaul
         lifestyle: {
           userRole,
           hasVulnerableFamilyMembers: userRole === 'caregiver',
-          indoorPurifierAvailable: true,
+          indoorPurifierAvailable: hasPurifier,
         },
       });
 
@@ -131,13 +132,24 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({ airQualityData, defaul
           <p className="text-xs text-slate-400 mt-1">
             {t('assistant.subtitle')} •{' '}
             <strong className="text-emerald-300">
-              {airQualityData?.location.name || 'Selected City'} (US AQI: {airQualityData?.current.usAqi ?? 'N/A'})
+              {airQualityData?.location.name || 'Selected City'} ({t('dashboard.scaleUsaqi')}: {airQualityData?.current.usAqi ?? 'N/A'})
             </strong>
           </p>
         </div>
 
-        {/* Persona Switcher */}
-        <div className="flex items-center space-x-2 bg-[#14261c] p-1.5 rounded-xl border border-[#213e2c]">
+        {/* Persona Switcher & Purifier Toggle */}
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={hasPurifier}
+              onChange={(e) => setHasPurifier(e.target.checked)}
+              className="accent-emerald-400 rounded"
+              aria-label={t('assistant.hasPurifier', 'Air purifier available')}
+            />
+            <span>{t('assistant.hasPurifier', 'Air purifier available')}</span>
+          </label>
+          <div className="flex items-center space-x-2 bg-[#14261c] p-1.5 rounded-xl border border-[#213e2c]">
           <label htmlFor="assistant-user-role" className="text-[11px] text-slate-400 pl-2">{t('assistant.roleLabel')}</label>
           <select
             id="assistant-user-role"
@@ -151,6 +163,7 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({ airQualityData, defaul
             <option value="homemaker">{t('assistant.roleHomemaker')}</option>
             <option value="caregiver">{t('assistant.roleCaregiver')}</option>
           </select>
+          </div>
         </div>
       </div>
 

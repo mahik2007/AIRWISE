@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
@@ -16,12 +16,15 @@ const GreenChoiceEngine = lazy(() => import('./components/greenchoice/GreenChoic
 const MyImpact = lazy(() => import('./components/impact/MyImpact').then(m => ({ default: m.MyImpact })));
 
 // Loading skeleton for lazy screens
-const ScreenLoadingFallback: React.FC = () => (
-  <div className="py-24 flex flex-col items-center justify-center space-y-3 min-h-[50vh]">
-    <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-    <p className="text-xs text-slate-400 font-medium">Loading module...</p>
-  </div>
-);
+const ScreenLoadingFallback: React.FC = () => {
+  const { t } = useTranslation();
+  return (
+    <div className="py-24 flex flex-col items-center justify-center space-y-3 min-h-[50vh]">
+      <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+      <p className="text-xs text-slate-400 font-medium">{t('common.loadingModule', 'Loading module...')}</p>
+    </div>
+  );
+};
 
 const DEFAULT_CITY: GeocodingResult = {
   id: 1273294,
@@ -59,17 +62,32 @@ export const App: React.FC = () => {
     }
   }, [activities]);
 
+  const abortControllerRef = useRef<AbortController | null>(null);
+
   const loadAirData = async (loc: GeocodingResult) => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     try {
       setLoading(true);
       setError(null);
-      const data = await getAirQuality(loc.latitude, loc.longitude, loc.name, loc.country, loc.admin1);
-      setAirQualityData(data);
+      const data = await getAirQuality(loc.latitude, loc.longitude, loc.name, loc.country, loc.admin1, controller.signal);
+      if (!controller.signal.aborted) {
+        setAirQualityData(data);
+      }
     } catch (err: unknown) {
+      if (err instanceof Error && err.name === 'AbortError') {
+        return;
+      }
       console.error(err);
       setError(`${t('common.unableRetrieve')} ${loc.name}. ${t('common.checkConnection')}`);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
     }
   };
 

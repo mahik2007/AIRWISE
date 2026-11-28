@@ -6,8 +6,8 @@ export interface PollutantMeasurement {
 }
 
 export interface AirQualityCurrent {
-  usAqi: number;
-  usAqiCategory: string;
+  usAqi: number | null;
+  usAqiCategory: string | null;
   europeanAqi?: number;
   europeanAqiCategory?: string;
   cpcbAqi?: number;
@@ -26,17 +26,17 @@ export interface AirQualityCurrent {
 
 export interface HourlyForecastPoint {
   time: string;
-  usAqi: number;
-  pm2_5: number;
-  pm10: number;
-  ozone: number;
-  nitrogenDioxide: number;
+  usAqi: number | null;
+  pm2_5: number | null;
+  pm10: number | null;
+  ozone: number | null;
+  nitrogenDioxide: number | null;
 }
 
 export interface DailyForecastPoint {
   date: string;
-  maxUsAqi: number;
-  avgPm2_5: number;
+  maxUsAqi: number | null;
+  avgPm2_5: number | null;
   dominantPollutant: string;
   conditionSummary: string;
 }
