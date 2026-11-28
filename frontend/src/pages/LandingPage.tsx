@@ -34,12 +34,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[450px] bg-gradient-to-b from-[#122319]/40 to-transparent pointer-events-none -z-10" />
 
       {/* Hero Section */}
-      <section className="pt-16 pb-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto text-center flex flex-col items-center">
-        {/* Status & Tech Pill */}
-        <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#122419] border border-[#23422e] text-xs text-emerald-300 mb-6 shadow-sm">
+      <section className="pt-16 pb-14 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto text-center flex flex-col items-center">
+        {/* Status & Tech Eyebrow */}
+        <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-[#0d1812] border border-emerald-900/50 text-[11px] font-mono tracking-wide text-emerald-300 mb-6">
           <Sparkles className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-          <span className="font-medium">{t('landing.badge')}</span>
-          <span className="text-slate-500">•</span>
+          <span className="font-semibold uppercase">{t('landing.badge')}</span>
+          <span className="text-slate-600">•</span>
           <span className="text-slate-400">{t('landing.tech')}</span>
         </div>
 
@@ -78,7 +78,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <button
             type="button"
             onClick={onExploreDashboard}
-            className="flex items-center space-x-2 px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-md transition-all hover:scale-[1.01] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="flex items-center space-x-2 px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <Activity className="w-4 h-4" aria-hidden="true" />
             <span>{t('landing.btnDashboard')}</span>
