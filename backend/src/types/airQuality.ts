@@ -1,5 +1,5 @@
 export interface PollutantMeasurement {
-  value: number;
+  value: number | null;
   unit: string;
   subIndex?: number;
   status?: 'good' | 'moderate' | 'unhealthy_sensitive' | 'unhealthy' | 'very_unhealthy' | 'hazardous';
@@ -12,13 +12,15 @@ export interface AirQualityCurrent {
   europeanAqiCategory?: string;
   cpcbAqi?: number;
   cpcbAqiCategory?: string;
+  cpcbLastUpdated?: string;
+  cpcbIsStale?: boolean;
   pm2_5: PollutantMeasurement;
   pm10: PollutantMeasurement;
   nitrogenDioxide: PollutantMeasurement;
   sulphurDioxide: PollutantMeasurement;
   ozone: PollutantMeasurement;
   carbonMonoxide: PollutantMeasurement;
-  timestamp: string;
+  timestamp: string | null;
   dataSource: string;
   isObservedStation: boolean;
   stationName?: string;

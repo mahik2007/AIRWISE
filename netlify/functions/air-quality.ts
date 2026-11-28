@@ -21,7 +21,15 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
 };
 
-async function fetchCPCBStationData(latitude: number, longitude: number, cityName: string) {
+function safeNum(val: unknown, decimals = 1): number | null {
+  if (typeof val !== 'number' || !Number.isFinite(val) || val < 0) return null;
+  const factor = Math.pow(10, decimals);
+  return Math.round(val * factor) / factor;
+}
+
+const CPCB_STALE_THRESHOLD_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+async function fetchCPCBStationData(_latitude: number, _longitude: number, cityName: string) {
   const apiKey = process.env.DATA_GOV_IN_API_KEY;
 
   if (!apiKey) {
@@ -35,7 +43,7 @@ async function fetchCPCBStationData(latitude: number, longitude: number, cityNam
     const endpoint = `https://api.data.gov.in/resource/3b0139f6-17cb-4774-aaf0-1875f34873ce?api-key=${apiKey}&format=json&filters[city]=${encodeURIComponent(cityName)}`;
     const response = await axios.get(endpoint, { timeout: 4000 });
     
-    if (response.data && response.data.records && response.data.records.length > 0) {
+    if (response.data && Array.isArray(response.data.records) && response.data.records.length > 0) {
       interface CpcbRecord {
         aqi?: string | number;
         AQI?: string | number;
@@ -43,21 +51,36 @@ async function fetchCPCBStationData(latitude: number, longitude: number, cityNam
         station_name?: string;
         last_update?: string;
       }
-      // Find a record with an explicit, valid non-zero AQI number. Never use pollutant_avg as AQI.
-      const validRecord = response.data.records.find((r: CpcbRecord) => {
-        const rawAqi = r.aqi ?? r.AQI;
-        const num = Number(rawAqi);
-        return !isNaN(num) && num > 0;
-      });
 
-      if (validRecord) {
-        const observedAqi = Number(validRecord.aqi ?? validRecord.AQI);
+      const validRecords = (response.data.records as CpcbRecord[])
+        .map((r) => {
+          const rawAqi = r.aqi ?? r.AQI;
+          const num = rawAqi !== undefined && rawAqi !== null && rawAqi !== '' ? Number(rawAqi) : NaN;
+          const stationName = (r.station || r.station_name || '').trim();
+          const parsedTime = r.last_update ? Date.parse(r.last_update) : NaN;
+          return { r, num, stationName, parsedTime };
+        })
+        .filter((item) =>
+          Number.isFinite(item.num) &&
+          item.num >= 0 &&
+          item.num <= 500 &&
+          item.stationName.length > 0 &&
+          !Number.isNaN(item.parsedTime)
+        )
+        .sort((a, b) => b.parsedTime - a.parsedTime);
+
+      if (validRecords.length > 0) {
+        const best = validRecords[0];
+        const isStale = Date.now() - best.parsedTime > CPCB_STALE_THRESHOLD_MS;
         return {
           available: true,
-          stationName: validRecord.station || validRecord.station_name,
-          observedAqi,
-          lastUpdated: validRecord.last_update,
-          sourceNote: 'Official Central Pollution Control Board (CPCB) continuous monitoring station reading.',
+          stationName: best.stationName,
+          observedAqi: Math.round(best.num),
+          lastUpdated: best.r.last_update,
+          isStale,
+          sourceNote: isStale
+            ? 'Official CPCB city-level station reading (stale: >24h old).'
+            : 'Official Central Pollution Control Board (CPCB) city-level monitoring station reading.',
         };
       }
     }
@@ -68,7 +91,7 @@ async function fetchCPCBStationData(latitude: number, longitude: number, cityNam
 
   return {
     available: false,
-    sourceNote: 'No verified real-time CPCB station match found. Displaying high-resolution atmospheric model data.',
+    sourceNote: 'No verified real-time CPCB station match found (missing station identity, timestamp, or valid AQI). Displaying high-resolution atmospheric model data.',
   };
 }
 
@@ -116,7 +139,7 @@ export async function handler(event: HandlerEvent): Promise<HandlerResponse> {
   }
 
   try {
-    const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,european_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone&hourly=us_aqi,pm10,pm2_5,nitrogen_dioxide,ozone&timezone=auto&forecast_days=5`;
+    const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,european_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone&hourly=us_aqi,us_aqi_pm2_5,us_aqi_pm10,us_aqi_nitrogen_dioxide,us_aqi_ozone,us_aqi_sulphur_dioxide,us_aqi_carbon_monoxide,pm10,pm2_5,nitrogen_dioxide,ozone&timezone=auto&forecast_days=5`;
 
     const response = await axios.get(url, { timeout: 8000 });
     const data = response.data;
@@ -148,59 +171,53 @@ export async function handler(event: HandlerEvent): Promise<HandlerResponse> {
 
     const dailyMap: Record<string, {
       aqiMax: number | null;
+      maxAqiIndex: number | null;
       pm25Sum: number; pm25Count: number;
-      pm10Sum: number; pm10Count: number;
-      o3Sum: number; o3Count: number;
-      no2Sum: number; no2Count: number;
     }> = {};
     for (let i = 0; i < hourlyData.time.length; i++) {
       const dateStr = hourlyData.time[i].split('T')[0];
       if (!dailyMap[dateStr]) {
         dailyMap[dateStr] = {
           aqiMax: null,
+          maxAqiIndex: null,
           pm25Sum: 0, pm25Count: 0,
-          pm10Sum: 0, pm10Count: 0,
-          o3Sum: 0, o3Count: 0,
-          no2Sum: 0, no2Count: 0,
         };
       }
-      const aqiVal = hourlyData.us_aqi[i];
-      if (aqiVal != null) {
-        dailyMap[dateStr].aqiMax = dailyMap[dateStr].aqiMax !== null ? Math.max(dailyMap[dateStr].aqiMax, aqiVal) : aqiVal;
+      const aqiVal = hourlyData.us_aqi?.[i];
+      if (typeof aqiVal === 'number' && Number.isFinite(aqiVal) && aqiVal >= 0) {
+        if (dailyMap[dateStr].aqiMax === null || aqiVal > dailyMap[dateStr].aqiMax) {
+          dailyMap[dateStr].aqiMax = aqiVal;
+          dailyMap[dateStr].maxAqiIndex = i;
+        }
       }
-      if (hourlyData.pm2_5[i] != null) {
-        dailyMap[dateStr].pm25Sum += hourlyData.pm2_5[i];
+      const pmVal = hourlyData.pm2_5?.[i];
+      if (typeof pmVal === 'number' && Number.isFinite(pmVal) && pmVal >= 0) {
+        dailyMap[dateStr].pm25Sum += pmVal;
         dailyMap[dateStr].pm25Count += 1;
-      }
-      if (hourlyData.pm10[i] != null) {
-        dailyMap[dateStr].pm10Sum += hourlyData.pm10[i];
-        dailyMap[dateStr].pm10Count += 1;
-      }
-      if (hourlyData.ozone[i] != null) {
-        dailyMap[dateStr].o3Sum += hourlyData.ozone[i];
-        dailyMap[dateStr].o3Count += 1;
-      }
-      if (hourlyData.nitrogen_dioxide[i] != null) {
-        dailyMap[dateStr].no2Sum += hourlyData.nitrogen_dioxide[i];
-        dailyMap[dateStr].no2Count += 1;
       }
     }
 
     const dailyForecast: DailyForecastPoint[] = Object.keys(dailyMap).slice(0, 5).map(dateStr => {
       const item = dailyMap[dateStr];
       const avgPm = item.pm25Count > 0 ? Math.round((item.pm25Sum / item.pm25Count) * 10) / 10 : null;
-      const avgPm10 = item.pm10Count > 0 ? item.pm10Sum / item.pm10Count : null;
-      const avgO3 = item.o3Count > 0 ? item.o3Sum / item.o3Count : null;
-      const avgNo2 = item.no2Count > 0 ? item.no2Sum / item.no2Count : null;
 
-      // Determine dominant pollutant by highest ratio against WHO 2021 reference (PM2.5: 15, PM10: 45, O3: 100, NO2: 25)
-      const ratios: Array<{ name: string; ratio: number }> = [];
-      if (avgPm !== null) ratios.push({ name: 'PM2.5', ratio: avgPm / 15 });
-      if (avgPm10 !== null) ratios.push({ name: 'PM10', ratio: avgPm10 / 45 });
-      if (avgO3 !== null) ratios.push({ name: 'O₃', ratio: avgO3 / 100 });
-      if (avgNo2 !== null) ratios.push({ name: 'NO₂', ratio: avgNo2 / 25 });
-      ratios.sort((a, b) => b.ratio - a.ratio);
-      const dominantPollutant = ratios.length > 0 ? ratios[0].name : 'Unknown';
+      let dominantPollutant = 'Unavailable';
+      if (item.maxAqiIndex !== null) {
+        const idx = item.maxAqiIndex;
+        const subIndices: Array<{ name: string; val: number | null }> = [
+          { name: 'PM2.5', val: safeNum(hourlyData.us_aqi_pm2_5?.[idx], 0) },
+          { name: 'PM10', val: safeNum(hourlyData.us_aqi_pm10?.[idx], 0) },
+          { name: 'NO₂', val: safeNum(hourlyData.us_aqi_nitrogen_dioxide?.[idx], 0) },
+          { name: 'O₃', val: safeNum(hourlyData.us_aqi_ozone?.[idx], 0) },
+          { name: 'SO₂', val: safeNum(hourlyData.us_aqi_sulphur_dioxide?.[idx], 0) },
+          { name: 'CO', val: safeNum(hourlyData.us_aqi_carbon_monoxide?.[idx], 0) },
+        ].filter((s): s is { name: string; val: number } => s.val !== null);
+
+        if (subIndices.length > 0) {
+          subIndices.sort((a, b) => b.val - a.val);
+          dominantPollutant = subIndices[0].name;
+        }
+      }
 
       const maxAqi = item.aqiMax !== null ? Math.round(item.aqiMax) : null;
       const aqiCat = maxAqi !== null ? getUsAqiCategory(maxAqi).category : 'Data Unavailable';
@@ -213,7 +230,7 @@ export async function handler(event: HandlerEvent): Promise<HandlerResponse> {
       };
     });
 
-    const cpcbAqi = cpcbInfo.available && cpcbInfo.observedAqi ? cpcbInfo.observedAqi : undefined;
+    const cpcbAqi = cpcbInfo.available && cpcbInfo.observedAqi !== undefined ? cpcbInfo.observedAqi : undefined;
     const cpcbAqiCategory = cpcbAqi !== undefined ? getCpcbAqiCategory(cpcbAqi) : undefined;
 
     const payload: AirQualityPayload = {
@@ -231,31 +248,33 @@ export async function handler(event: HandlerEvent): Promise<HandlerResponse> {
         europeanAqiCategory: eurAqiCategory,
         cpcbAqi,
         cpcbAqiCategory,
+        cpcbLastUpdated: cpcbInfo.lastUpdated,
+        cpcbIsStale: cpcbInfo.isStale,
         pm2_5: {
-          value: Math.round((currentData.pm2_5 ?? 0) * 10) / 10,
+          value: safeNum(currentData.pm2_5),
           unit: 'µg/m³',
         },
         pm10: {
-          value: Math.round((currentData.pm10 ?? 0) * 10) / 10,
+          value: safeNum(currentData.pm10),
           unit: 'µg/m³',
         },
         nitrogenDioxide: {
-          value: Math.round((currentData.nitrogen_dioxide ?? 0) * 10) / 10,
+          value: safeNum(currentData.nitrogen_dioxide),
           unit: 'µg/m³',
         },
         sulphurDioxide: {
-          value: Math.round((currentData.sulphur_dioxide ?? 0) * 10) / 10,
+          value: safeNum(currentData.sulphur_dioxide),
           unit: 'µg/m³',
         },
         ozone: {
-          value: Math.round((currentData.ozone ?? 0) * 10) / 10,
+          value: safeNum(currentData.ozone),
           unit: 'µg/m³',
         },
         carbonMonoxide: {
-          value: Math.round((currentData.carbon_monoxide ?? 0) * 10) / 10,
+          value: safeNum(currentData.carbon_monoxide),
           unit: 'µg/m³',
         },
-        timestamp: currentData.time || new Date().toISOString(),
+        timestamp: typeof currentData.time === 'string' && currentData.time.length > 0 ? currentData.time : null,
         dataSource: cpcbInfo.available ? 'CPCB Observed Station + Open-Meteo' : 'Open-Meteo European/US Atmospheric Model',
         isObservedStation: cpcbInfo.available,
         stationName: cpcbInfo.stationName,

@@ -28,7 +28,7 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
   const { t, i18n } = useTranslation();
   const [activeChartMetric, setActiveChartMetric] = useState<'aqi' | 'pm25'>('aqi');
   const current = data.current;
-  const aqiStyle = getAqiColor(current.usAqi ?? 0);
+  const aqiStyle = getAqiColor(current.usAqi);
   const eurAqiBadge = current.europeanAqi !== undefined ? getEuropeanAqiBadge(current.europeanAqi) : null;
 
   // Pollutant scientific matrix with strict WHO 2021 guidelines & averaging-period compatibility check
@@ -83,7 +83,9 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
       code: 'CO',
       name: 'Carbon Monoxide',
       // Format CO consistently: if value > 1000 µg/m³, provide equivalent mg/m³ for clean scientific comparability
-      val: current.carbonMonoxide.unit === 'µg/m³' ? (current.carbonMonoxide.value / 1000).toFixed(2) : current.carbonMonoxide.value,
+      val: current.carbonMonoxide.value !== null
+        ? (current.carbonMonoxide.unit === 'µg/m³' ? (current.carbonMonoxide.value / 1000).toFixed(2) : current.carbonMonoxide.value)
+        : null,
       rawVal: current.carbonMonoxide.value,
       unit: current.carbonMonoxide.unit === 'µg/m³' ? 'mg/m³' : current.carbonMonoxide.unit,
       rawUnit: current.carbonMonoxide.unit,
@@ -94,12 +96,15 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
 
   // Evaluate each pollutant against WHO 2021 guideline
   const evaluatedPollutants = pollutantMatrix.map((item) => {
-    const evaluation = evaluateWhoGuideline(
-      item.key,
-      item.rawVal !== undefined ? item.rawVal : Number(item.val),
-      item.rawUnit || item.unit,
-      item.period
-    );
+    const numVal = item.rawVal !== undefined ? item.rawVal : item.val;
+    const evaluation = numVal !== null
+      ? evaluateWhoGuideline(
+          item.key,
+          Number(numVal),
+          item.rawUnit || item.unit,
+          item.period
+        )
+      : null;
     return {
       ...item,
       evaluation,
@@ -115,8 +120,10 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
     no2: pt.nitrogenDioxide,
   }));
 
-  const maxForecastAqi = Math.max(...chartData.map((d) => d.aqi || 0));
-  const maxForecastPm25 = Math.max(...chartData.map((d) => d.pm25 || 0));
+  const validAqis = chartData.map((d) => d.aqi).filter((v): v is number => v !== null);
+  const validPm25s = chartData.map((d) => d.pm25).filter((v): v is number => v !== null);
+  const maxForecastAqi = validAqis.length > 0 ? Math.max(...validAqis) : null;
+  const maxForecastPm25 = validPm25s.length > 0 ? Math.max(...validPm25s) : null;
 
   // Determine protocol states based on AQI severity
   const isSevere = current.usAqi !== null && current.usAqi > 200;
@@ -187,7 +194,7 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 pt-0.5">
               <span className="flex items-center gap-1.5 text-slate-300">
                 <Clock className="w-3.5 h-3.5 text-emerald-500/70" />
-                <span>{t('dashboard.lastUpdated')}: <strong className="text-slate-200 font-mono">{formatDate(current.timestamp)} {t('dashboard.at')} {formatTime(current.timestamp)}</strong></span>
+                <span>{t('dashboard.lastUpdated')}: <strong className="text-slate-200 font-mono">{current.timestamp ? `${formatDate(current.timestamp)} ${t('dashboard.at')} ${formatTime(current.timestamp)}` : t('dashboard.timestampUnavailable', 'Timestamp unavailable')}</strong></span>
               </span>
               <span className="text-slate-600">•</span>
               <span className="text-slate-400 font-mono text-[11px]">
@@ -469,8 +476,8 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
 
                     {/* Measured Value & Consistent Unit */}
                     <td className="py-3 px-3 font-mono tabular-nums">
-                      <span className="text-sm font-bold text-slate-100">{item.val}</span>{' '}
-                      <span className="text-[10px] text-slate-400 font-normal">{item.unit}</span>
+                      <span className="text-sm font-bold text-slate-100">{item.val !== null ? item.val : 'N/A'}</span>{' '}
+                      {item.val !== null && <span className="text-[10px] text-slate-400 font-normal">{item.unit}</span>}
                     </td>
 
                     {/* Averaging Period */}
@@ -480,12 +487,16 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
 
                     {/* WHO Guideline Threshold & Averaging Period */}
                     <td className="py-3 px-3 font-mono text-[11px] text-slate-300">
-                      {evalRes.whoSpec.label}
+                      {evalRes ? evalRes.whoSpec.label : '—'}
                     </td>
 
                     {/* Exceedance / Reference Context Badge */}
                     <td className="py-3 px-3">
-                      {evalRes.isCompatible ? (
+                      {!evalRes ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-700/60 w-fit">
+                          {t('dashboard.dataUnavailable', 'Data Unavailable')}
+                        </span>
+                      ) : evalRes.isCompatible ? (
                         evalRes.exceedsGuideline ? (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-950/60 text-amber-300 border border-amber-800/40">
                             <AlertTriangle className="w-3 h-3 text-amber-400" />
@@ -537,8 +548,8 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
                     <span className="text-xs text-slate-400">({item.name})</span>
                   </div>
                   <div className="font-mono tabular-nums text-right">
-                    <span className="text-base font-extrabold text-slate-100">{item.val}</span>{' '}
-                    <span className="text-xs text-slate-400 font-normal">{item.unit}</span>
+                    <span className="text-base font-extrabold text-slate-100">{item.val !== null ? item.val : 'N/A'}</span>{' '}
+                    {item.val !== null && <span className="text-xs text-slate-400 font-normal">{item.unit}</span>}
                   </div>
                 </div>
 
@@ -550,14 +561,18 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
                   </div>
                   <div>
                     <span className="text-[9px] uppercase tracking-wider block text-slate-400">{t('dashboard.pollutantMatrix.thWhoRef')}</span>
-                    <span className="text-slate-300 font-semibold">{evalRes.whoSpec.label}</span>
+                    <span className="text-slate-300 font-semibold">{evalRes ? evalRes.whoSpec.label : '—'}</span>
                   </div>
                 </div>
 
                 {/* Guideline Comparison Status Banner */}
                 <div className="pt-1.5 border-t border-emerald-950/60 flex items-center justify-between text-xs">
                   <span className="text-[10px] font-mono text-slate-400 uppercase">{t('dashboard.pollutantMatrix.thComparison')}:</span>
-                  {evalRes.isCompatible ? (
+                  {!evalRes ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-700/60">
+                      {t('dashboard.dataUnavailable', 'Data Unavailable')}
+                    </span>
+                  ) : evalRes.isCompatible ? (
                     evalRes.exceedsGuideline ? (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-950/60 text-amber-300 border border-amber-800/40">
                         <AlertTriangle className="w-3 h-3 text-amber-400" />
@@ -578,7 +593,7 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
                     </div>
                   )}
                 </div>
-                {!evalRes.isCompatible && (
+                {evalRes && !evalRes.isCompatible && (
                   <p className="text-[10px] text-slate-400 leading-tight">
                     {t('dashboard.pollutantMatrix.periodMismatch', { period: evalRes.whoSpec.averagingPeriod })}
                   </p>
@@ -733,11 +748,11 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5 font-mono text-[11px]">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-              <span>{t('dashboard.forecast.peakAqi')} <strong className="text-slate-200">{maxForecastAqi}</strong></span>
+              <span>{t('dashboard.forecast.peakAqi')} <strong className="text-slate-200">{maxForecastAqi !== null ? maxForecastAqi : 'N/A'}</strong></span>
             </span>
             <span className="flex items-center gap-1.5 font-mono text-[11px]">
               <span className="w-2.5 h-2.5 rounded-full bg-teal-300" />
-              <span>{t('dashboard.forecast.peakPm25')} <strong className="text-slate-200">{maxForecastPm25} µg/m³</strong></span>
+              <span>{t('dashboard.forecast.peakPm25')} <strong className="text-slate-200">{maxForecastPm25 !== null ? `${maxForecastPm25} µg/m³` : 'N/A'}</strong></span>
             </span>
           </div>
           <span className="text-[11px] text-slate-400 font-mono">
@@ -765,7 +780,7 @@ export const AirDashboard: React.FC<AirDashboardProps> = ({ data, onRefresh, onA
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
           {data.dailyForecast.map((day) => {
-            const dayAqiStyle = getAqiColor(day.maxUsAqi ?? 0);
+            const dayAqiStyle = getAqiColor(day.maxUsAqi);
             return (
               <div
                 key={day.date}

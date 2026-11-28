@@ -8,7 +8,7 @@ import { AirQualityPayload } from '../../types';
 
 interface DailyPlannerProps {
   airQualityData?: AirQualityPayload;
-  onLogImpact?: (title: string, category: 'commute' | 'indoor' | 'energy' | 'waste', co2Grams: number, pmGrams: number) => void;
+  onLogImpact?: (title: string, category: 'commute' | 'indoor' | 'energy' | 'waste', co2Grams: number | null, pmGrams: number | null, isQuantified?: boolean) => void;
 }
 
 type PersonaType = 'student' | 'working_professional' | 'homemaker' | 'caregiver';
@@ -23,13 +23,21 @@ export const DailyPlanner: React.FC<DailyPlannerProps> = ({ airQualityData, onLo
   const isHighPollution = isAqiAvailable && currentAqi > 150;
   const cityName = airQualityData?.location?.name || (i18n.language === 'hi' ? 'आपका शहर' : 'your city');
 
-  const toggleStep = (stepId: string, title: string, co2 = 120, pm = 0.02) => {
+  const toggleStep = (stepId: string, title: string) => {
     const isNowDone = !completedSteps[stepId];
     setCompletedSteps((prev) => ({ ...prev, [stepId]: isNowDone }));
     if (isNowDone && onLogImpact) {
-      onLogImpact(title, 'commute', co2, pm);
+      onLogImpact(title, 'indoor', null, null, false);
     }
   };
+
+  // Find comparatively lower-AQI window from actual hourly forecast (never labelled completely safe)
+  const validHourly = (airQualityData?.hourly || []).filter(
+    (h): h is typeof h & { usAqi: number } => h.usAqi !== null && Number.isFinite(h.usAqi)
+  );
+  const lowestForecastPoint = validHourly.length > 0
+    ? validHourly.reduce((min, cur) => (cur.usAqi < min.usAqi ? cur : min), validHourly[0])
+    : null;
 
   const personas = [
     { id: 'student', title: t('planner.student'), desc: t('planner.studentDesc') },
@@ -165,7 +173,7 @@ export const DailyPlanner: React.FC<DailyPlannerProps> = ({ airQualityData, onLo
                 </div>
 
                 <button
-                  onClick={() => toggleStep(item.id, item.title, item.savings.co2, item.savings.pm)}
+                  onClick={() => toggleStep(item.id, item.title)}
                   className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                     isDone
                       ? 'bg-emerald-500 text-slate-950 shadow-sm'
@@ -188,8 +196,8 @@ export const DailyPlanner: React.FC<DailyPlannerProps> = ({ airQualityData, onLo
               </div>
 
               <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400 px-1">
-                <span>{t('planner.avoidsExposure')} ~{item.savings.co2}g CO₂</span>
-                <span className="text-emerald-400 font-mono">~{item.savings.pm}g PM {t('planner.avoided')}</span>
+                <span>{lowestForecastPoint ? `${t('planner.lowestForecastWindow', 'Lowest forecast AQI window')}: ${new Date(lowestForecastPoint.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} (US AQI ~${lowestForecastPoint.usAqi} — ${t('planner.modelEstimate', 'model estimate')})` : t('planner.forecastWindowUnavailable', 'Hourly forecast window unavailable')}</span>
+                <span className="text-slate-400 font-mono">{t('planner.exposureAction', 'Exposure reduction')}</span>
               </div>
             </div>
           );

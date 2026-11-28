@@ -102,8 +102,9 @@ export const App: React.FC = () => {
   const handleAddActivity = (
     title: string,
     category: 'commute' | 'indoor' | 'energy' | 'waste',
-    co2Grams: number,
-    pmGrams: number
+    co2Grams: number | null,
+    pmGrams: number | null,
+    isQuantified: boolean = co2Grams !== null
   ) => {
     const newAct: SavedActivity = {
       id: `act-${Date.now()}`,
@@ -112,6 +113,7 @@ export const App: React.FC = () => {
       category,
       co2SavedGrams: co2Grams,
       pmAvoidedGrams: pmGrams,
+      isQuantified,
     };
     setActivities((prev) => [newAct, ...prev]);
   };

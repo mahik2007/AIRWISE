@@ -1,5 +1,5 @@
 export interface PollutantMeasurement {
-  value: number;
+  value: number | null;
   unit: string;
 }
 
@@ -10,13 +10,15 @@ export interface AirQualityCurrent {
   europeanAqiCategory?: string;
   cpcbAqi?: number;
   cpcbAqiCategory?: string;
+  cpcbLastUpdated?: string;
+  cpcbIsStale?: boolean;
   pm2_5: PollutantMeasurement;
   pm10: PollutantMeasurement;
   nitrogenDioxide: PollutantMeasurement;
   sulphurDioxide: PollutantMeasurement;
   ozone: PollutantMeasurement;
   carbonMonoxide: PollutantMeasurement;
-  timestamp: string;
+  timestamp: string | null;
   dataSource: string;
   isObservedStation: boolean;
   stationName?: string;
@@ -99,7 +101,9 @@ export interface SavedActivity {
   date: string;
   title: string;
   category: 'commute' | 'indoor' | 'energy' | 'waste';
-  co2SavedGrams: number;
-  pmAvoidedGrams: number;
+  co2SavedGrams: number | null;
+  pmAvoidedGrams: number | null;
+  isQuantified?: boolean;
+  methodology?: string;
 }
 

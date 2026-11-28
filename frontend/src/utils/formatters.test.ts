@@ -10,6 +10,21 @@ import {
 } from './formatters';
 
 describe('Frontend Formatters & Color Mappings', () => {
+  it('returns neutral unavailable styling for null or undefined AQI (never green Good)', () => {
+    const nullRes = getAqiColor(null);
+    expect(nullRes.category).toBe('Unavailable');
+    expect(nullRes.text).toContain('slate');
+    expect(nullRes.text).not.toContain('emerald');
+
+    const undefRes = getAqiColor(undefined);
+    expect(undefRes.category).toBe('Unavailable');
+  });
+
+  it('safely handles null or undefined timestamps', () => {
+    expect(formatTime(null)).toBe('Unavailable');
+    expect(formatDate(undefined)).toBe('Unavailable');
+  });
+
   it('correctly returns styling metadata for Good AQI', () => {
     const res = getAqiColor(40);
     expect(res.category).toBe('Good');

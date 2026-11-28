@@ -9,7 +9,7 @@ import { formatDate } from '../../utils/formatters';
 
 interface MyImpactProps {
   activities: SavedActivity[];
-  onAddActivity: (title: string, category: 'commute' | 'indoor' | 'energy' | 'waste', co2Grams: number, pmGrams: number) => void;
+  onAddActivity: (title: string, category: 'commute' | 'indoor' | 'energy' | 'waste', co2Grams: number | null, pmGrams: number | null, isQuantified?: boolean) => void;
   onDeleteActivity: (id: string) => void;
   onClearAll: () => void;
 }
@@ -25,33 +25,18 @@ export const MyImpact: React.FC<MyImpactProps> = ({
   const [customCategory, setCustomCategory] = useState<'commute' | 'indoor' | 'energy' | 'waste'>('commute');
   const [customDistance, setCustomDistance] = useState(10);
 
-  // Compute cumulative savings
-  const totalCo2Grams = activities.reduce((sum, item) => sum + item.co2SavedGrams, 0);
-  const totalPmGrams = activities.reduce((sum, item) => sum + item.pmAvoidedGrams, 0);
+  // Compute cumulative savings strictly from quantified entries
+  const totalCo2Grams = activities.reduce((sum, item) => sum + (item.co2SavedGrams ?? 0), 0);
+  const totalPmGrams = activities.reduce((sum, item) => sum + (item.pmAvoidedGrams ?? 0), 0);
 
-  const handleQuickAdd = (actionTitle: string, category: 'commute' | 'indoor' | 'energy' | 'waste', co2: number, pm: number) => {
-    onAddActivity(actionTitle, category, co2, pm);
+  const handleQuickAdd = (actionTitle: string, category: 'commute' | 'indoor' | 'energy' | 'waste') => {
+    onAddActivity(actionTitle, category, null, null, false);
   };
 
   const handleCustomSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customTitle.trim()) return;
-
-    // Realistic calculation based on category
-    let co2 = 250;
-    let pm = 0.04;
-    if (customCategory === 'commute') {
-      co2 = Math.round(customDistance * 165); // approx car to transit switch
-      pm = Math.round(customDistance * 0.025 * 1000) / 1000;
-    } else if (customCategory === 'indoor') {
-      co2 = 60;
-      pm = 0.05;
-    } else if (customCategory === 'energy') {
-      co2 = 300;
-      pm = 0.01;
-    }
-
-    onAddActivity(customTitle.trim(), customCategory, co2, pm);
+    onAddActivity(customTitle.trim(), customCategory, null, null, false);
     setCustomTitle('');
   };
 
@@ -118,7 +103,7 @@ export const MyImpact: React.FC<MyImpactProps> = ({
         <h3 className="text-sm font-bold text-slate-100">{t('impact.logHabitTitle')}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <button
-            onClick={() => handleQuickAdd('Switched car to Metro commute (10 km)', 'commute', 1650, 0.29)}
+            onClick={() => handleQuickAdd('Switched car to Metro commute (10 km)', 'commute')}
             className="p-3 rounded-2xl bg-[#14261c] hover:bg-emerald-500/20 border border-[#213e2d] text-left transition-all group"
           >
             <div className="text-xs font-bold text-slate-200 group-hover:text-emerald-300">{t('impact.quick1Title')}</div>
@@ -126,7 +111,7 @@ export const MyImpact: React.FC<MyImpactProps> = ({
           </button>
 
           <button
-            onClick={() => handleQuickAdd('Carpool with 2 colleagues to office', 'commute', 1150, 0.18)}
+            onClick={() => handleQuickAdd('Carpool with 2 colleagues to office', 'commute')}
             className="p-3 rounded-2xl bg-[#14261c] hover:bg-emerald-500/20 border border-[#213e2d] text-left transition-all group"
           >
             <div className="text-xs font-bold text-slate-200 group-hover:text-emerald-300">{t('impact.quick2Title')}</div>
@@ -134,7 +119,7 @@ export const MyImpact: React.FC<MyImpactProps> = ({
           </button>
 
           <button
-            onClick={() => handleQuickAdd('Damp mopped room instead of dry sweeping', 'indoor', 50, 0.05)}
+            onClick={() => handleQuickAdd('Damp mopped room instead of dry sweeping', 'indoor')}
             className="p-3 rounded-2xl bg-[#14261c] hover:bg-emerald-500/20 border border-[#213e2d] text-left transition-all group"
           >
             <div className="text-xs font-bold text-slate-200 group-hover:text-emerald-300">{t('impact.quick3Title')}</div>
@@ -142,7 +127,7 @@ export const MyImpact: React.FC<MyImpactProps> = ({
           </button>
 
           <button
-            onClick={() => handleQuickAdd('Preheated chimney & covered pans during cooking', 'indoor', 80, 0.03)}
+            onClick={() => handleQuickAdd('Preheated chimney & covered pans during cooking', 'indoor')}
             className="p-3 rounded-2xl bg-[#14261c] hover:bg-emerald-500/20 border border-[#213e2d] text-left transition-all group"
           >
             <div className="text-xs font-bold text-slate-200 group-hover:text-emerald-300">{t('impact.quick4Title')}</div>
@@ -213,12 +198,22 @@ export const MyImpact: React.FC<MyImpactProps> = ({
                 </div>
                 <div className="flex items-center space-x-3">
                   <div className="text-right">
-                    <span className="text-emerald-400 font-mono font-bold block">
-                      +{item.co2SavedGrams}g CO₂
-                    </span>
-                    <span className="text-slate-400 text-[10px] font-mono">
-                      {item.pmAvoidedGrams}g PM
-                    </span>
+                    {item.co2SavedGrams !== null ? (
+                      <>
+                        <span className="text-emerald-400 font-mono font-bold block">
+                          +{item.co2SavedGrams}g CO₂e (est.)
+                        </span>
+                        {item.pmAvoidedGrams !== null && item.pmAvoidedGrams > 0 && (
+                          <span className="text-slate-400 text-[10px] font-mono">
+                            {item.pmAvoidedGrams}g PM
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                        {t('impact.unquantified', 'Unquantified Action')}
+                      </span>
+                    )}
                   </div>
                   <button
                     onClick={() => onDeleteActivity(item.id)}

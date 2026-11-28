@@ -1,10 +1,19 @@
-export function getAqiColor(aqi: number): {
+export function getAqiColor(aqi: number | null | undefined): {
   bg: string;
   text: string;
   border: string;
   badge: string;
   category: string;
 } {
+  if (aqi === null || aqi === undefined || !Number.isFinite(aqi)) {
+    return {
+      bg: 'bg-slate-900/60',
+      text: 'text-slate-400',
+      border: 'border-slate-700/50',
+      badge: 'bg-slate-800/80 text-slate-300 border-slate-600/50',
+      category: 'Unavailable',
+    };
+  }
   if (aqi <= 50) {
     return {
       bg: 'bg-emerald-950/40',
@@ -85,7 +94,8 @@ export function getCpcbAqiCategory(aqi: number): string {
   return 'Severe';
 }
 
-export function formatTime(isoString: string): string {
+export function formatTime(isoString: string | null | undefined): string {
+  if (!isoString) return 'Unavailable';
   try {
     const d = new Date(isoString);
     if (isNaN(d.getTime())) return isoString;
@@ -95,7 +105,8 @@ export function formatTime(isoString: string): string {
   }
 }
 
-export function formatDate(isoString: string): string {
+export function formatDate(isoString: string | null | undefined): string {
+  if (!isoString) return 'Unavailable';
   try {
     const d = new Date(isoString);
     if (isNaN(d.getTime())) return isoString;
